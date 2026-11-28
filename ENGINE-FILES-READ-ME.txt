@@ -1,0 +1,50 @@
+CHESS INSPECTOR — ЛОКАЛЬНІ ФАЙЛИ ДВИЖКІВ
+========================================
+
+Сайт має 3 версії Stockfish: 19.0.1, 18.0.8 і 17.1.0. Усі — Lite Single (однопотокові WASM), щоб працювати на звичайному статичному хостингу без спеціальних cross-origin заголовків.
+
+ВАЖЛИВО: поклади потрібні файли ПРЯМО В КОРІНЬ репозиторію, поруч з index.html. Не створюй папок engines/stockfish.
+
+ОБОВ'ЯЗКОВО ДЛЯ РОБОТИ САЙТУ:
+- chess.js — шахові правила і PGN
+  https://unpkg.com/chess.js@1.4.0/dist/esm/chess.js
+
+STOCKFISH 19 (завантажується автоматично за замовчуванням):
+- stockfish-19-lite-single.js
+  https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.js
+- stockfish-19-lite-single.wasm
+  https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.wasm
+
+STOCKFISH 18 (додай, якщо хочеш перемикати на версію 18):
+- stockfish-18-lite-single.js
+  https://unpkg.com/stockfish@18.0.8/bin/stockfish-18-lite-single.js
+- stockfish-18-lite-single.wasm
+  https://unpkg.com/stockfish@18.0.8/bin/stockfish-18-lite-single.wasm
+
+STOCKFISH 17 (додай, якщо хочеш перемикати на версію 17):
+- stockfish-17-lite-single.js
+  https://unpkg.com/stockfish@17.1.0/bin/stockfish-17-lite-single.js
+- stockfish-17-lite-single.wasm
+  https://unpkg.com/stockfish@17.1.0/bin/stockfish-17-lite-single.wasm
+
+ЩО ПОКЛАСТИ В КОРІНЬ РЕПОЗИТОРІЮ:
+- index.html
+- stockfish-loader.js
+- sw.js
+- manifest.webmanifest
+- icon.svg
+- THIRD-PARTY-NOTICES.md
+- COPYING.txt
+- chess.js
+- stockfish-19-lite-single.js
+- stockfish-19-lite-single.wasm
+- stockfish-18-lite-single.js
+- stockfish-18-lite-single.wasm
+- stockfish-17-lite-single.js
+- stockfish-17-lite-single.wasm
+
+Якщо завантажиш лише пару Stockfish 19, сайт уже зможе працювати. Пункти 18 і 17 у селекторі потребують відповідних двох файлів кожен. Якщо вибрати версію, файлів якої немає, сайт покаже точну назву відсутнього файла.
+
+Сайт НЕ звертається до CDN під час роботи. Посилання вище потрібні лише тобі один раз, щоб скачати файли та додати їх до власного GitHub-репозиторію. Після цього браузер бере їх з твого сайту і кешує через Service Worker.
+
+Примітка щодо розміру: Lite Single набагато менший за Full і не використовує багатопотоковий режим; це компроміс для сумісності зі статичним хостингом і телефонами.
