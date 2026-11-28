@@ -409,6 +409,8 @@ h1 span{color:#9bc6f4}
   .board-column{min-width:0;overflow:hidden}
   .engine-board-tools{display:flex!important;position:relative;margin-top:8px}
   .engine-lines-status{max-width:42%;text-align:right}
+  .engine-lines{display:none!important}
+  .workspace.mobile-analysis-stack>.board-column.mobile-active{display:block!important;margin-bottom:10px}
   .workspace.mobile-analysis-stack>.moves-panel.mobile-active,
   .workspace.mobile-analysis-stack>.analysis-panel.mobile-active{display:flex!important}
   .workspace.mobile-analysis-stack>.moves-panel.mobile-active{margin-bottom:10px}
@@ -2133,7 +2135,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     const views = {
       board: [document.querySelector('.board-column')],
       moves: [document.querySelector('.moves-panel')],
-      analysis: [document.querySelector('.moves-panel'), document.querySelector('.analysis-panel')],
+      analysis: [document.querySelector('.board-column'), document.querySelector('.moves-panel'), document.querySelector('.analysis-panel')],
       stats: [document.querySelector('.bottom-grid'), document.querySelector('.training-card')],
     };
     function activate(name) {
