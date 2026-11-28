@@ -420,6 +420,97 @@ h1 span{color:#9bc6f4}
   .workspace.mobile-analysis-stack .analysis-empty{padding:16px}
 }
 
+
+/* Chess.com-inspired analysis workspace: board + persistent right sidebar */
+:root{--bg:#302e2b;--surface:#262421;--surface-2:#211f1c;--surface-3:#3b3935;--line:rgba(255,255,255,.09);--text:#f0eee9;--muted:#b4b0a8;--muted-2:#88847c;--green:#81b64c;--blue:#8ab6e8}
+html,body{background:#302e2b;color:#f0eee9}
+body{background:#302e2b}
+.app-shell{max-width:1500px;padding:0 24px 26px}
+.topbar{height:62px;border-color:rgba(255,255,255,.08)}
+.brand-mark{background:#81b64c;color:#20251b;box-shadow:none;border-radius:8px}
+.brand-copy strong span{color:#91c65a}
+.welcome-row{padding:15px 2px 12px}
+.welcome-row>div:first-child{display:none}
+.welcome-row{justify-content:flex-end;min-height:0}
+.game-meta{height:56px;margin-bottom:12px;background:#262421;border:0;border-radius:7px}
+.workspace{grid-template-columns:minmax(0,1.45fr) minmax(340px,.85fr);gap:12px;align-items:start}
+.board-column{grid-column:1;grid-row:1 / span 2;background:#262421;border:0;border-radius:7px;padding:13px;box-shadow:none}
+.moves-panel{grid-column:2;grid-row:1;background:#262421;border:0;border-radius:7px;box-shadow:none}
+.analysis-panel{grid-column:2;grid-row:2;background:#262421;border:0;border-radius:7px;box-shadow:none}
+.board-wrap{width:min(100%,700px);max-width:700px;padding-left:28px}
+.eval-bar{width:20px;background:#4b4944}
+.chessboard{border:0;border-radius:3px;box-shadow:none}
+.square.light{background:#eeeed2}
+.square.dark{background:#769656}
+.square.last-from,.square.last-to{background:#f6f669}
+.square.selected:before{background:rgba(255,255,0,.28);box-shadow:inset 0 0 0 3px rgba(255,255,0,.5)}
+.piece{filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.board-topline{height:31px}
+.nav-button{background:#3b3935;border:0;color:#e4e1da;border-radius:5px}
+.nav-button:hover:not(:disabled){background:#4a4843}
+.engine-board-tools{background:#211f1c;border-color:rgba(255,255,255,.08);border-radius:6px}
+.engine-lines-toggle{color:#e4e1da}
+.engine-variation{background:#211f1c;border-color:rgba(255,255,255,.07)}
+.moves-panel,.analysis-panel{overflow:hidden}
+.panel-heading{padding:13px 14px 10px}
+.panel-heading h2{font-size:16px}
+.moves-legend{padding-bottom:9px}
+.moves-list{height:clamp(250px,35vw,420px);background:#262421}
+.move-row{height:33px}
+.move-cell{color:#e4e1da}
+.move-cell.active{background:#4b4944;box-shadow:inset 3px 0 #81b64c;color:#fff}
+.moves-bottom{background:#262421}
+.analysis-content{max-height:none}
+.analysis-settings{background:#211f1c;border-top-color:rgba(255,255,255,.08)}
+.analysis-empty{padding:20px}
+.engine-emblem{background:#3b3935;color:#9bcf65}
+.reason-card,.pv-block,.visual-explain,.hint-panel{background:#211f1c;border-color:rgba(255,255,255,.08)}
+.engine-version,.count-badge{background:#3b3935;color:#b6d98e}
+.engine-arrow-line{stroke-width:19;opacity:.94}
+.engine-arrows{z-index:6}
+.piece-grade-badge{min-width:21px;height:21px;font-size:11px;top:2px;right:2px;border-radius:50%}
+.move-grade{font-size:10px;min-width:19px}
+.mobile-tabs{display:none!important}
+@media(min-width:761px) and (max-width:1120px){
+ .workspace{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr)}
+ .board-column{grid-column:1;grid-row:1 / span 2}
+ .moves-panel{grid-column:2;grid-row:1}
+ .analysis-panel{grid-column:2;grid-row:2}
+}
+@media(max-width:760px){
+ .app-shell{padding:0 8px 18px}
+ .topbar{height:56px}
+ .welcome-row{display:none}
+ .game-meta{height:48px;margin:8px 0 9px;padding:0 8px}
+ .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px}
+ .workspace>.board-column,.workspace>.moves-panel,.workspace>.analysis-panel{display:flex!important;grid-column:1!important;grid-row:auto!important}
+ .workspace>.board-column{display:block!important;padding:8px;border-radius:6px}
+ .board-wrap{width:100%;max-width:560px;padding-left:17px}
+ .eval-bar{width:12px}
+ .chessboard{border:0}
+ .piece{font-size:clamp(27px,9.7vw,56px)}
+ .board-footer{padding:7px 0}
+ .nav-button{width:38px;height:34px;font-size:19px}
+ .engine-board-tools{margin-top:3px}
+ .engine-lines{display:grid!important}
+ .engine-variation{grid-template-columns:20px minmax(0,1fr) auto}
+ .engine-variation-line{font-size:9px}
+ .play-controls{padding:8px;margin-top:7px}
+ .mini-stats{margin-top:7px}
+ .moves-panel,.analysis-panel{display:flex!important;min-height:0}
+ .moves-list{height:260px;min-height:190px}
+ .analysis-content{max-height:none}
+ .analysis-settings{margin-top:8px}
+ .bottom-grid{display:grid!important;grid-template-columns:1fr!important;gap:9px;margin-top:9px}
+ .training-card{display:block!important}
+ .footer{padding-bottom:12px}
+}
+@media(max-width:390px){
+ .app-shell{padding-left:6px;padding-right:6px}
+ .moves-list{height:225px}
+ .piece-grade-badge{min-width:18px;height:18px;font-size:9px}
+}
+
 </style>
 </head>
 <body>
@@ -978,7 +1069,7 @@ function renderPosition() {
 
 function squareToBoardPoint(sq){if(!sq||sq.length<2)return null;const f=sq.charCodeAt(0)-97,r=Number(sq[1]);if(f<0||f>7||r<1||r>8)return null;const c=state.flipped?7-f:f,row=state.flipped?r-1:8-r;return{x:c*100+50,y:row*100+50};}
 function getVisibleCandidateLines(){const e=state.evaluations[state.currentPly];if(!e)return[];const c=Array.isArray(e.candidates)?e.candidates:[];if(c.length)return c.slice(0,3).filter(x=>x&&(x.pv?.length||x.bestmove));return e.pv?.length||e.bestmove?[{pv:e.pv||[e.bestmove],score:e.score}]:[];}
-function renderEngineArrowSvg(lines){if(!state.showBestMoves||(!state.analyzed&&!state.analyzing)||!lines?.length)return'';const colors=['#3ed6a0','#65b6ff','#e7c36a'],seen=new Set(),ar=[];lines.slice(0,3).forEach((x,i)=>{const u=x.pv?.[0]||x.bestmove;if(!u||u.length<4||seen.has(u))return;seen.add(u);const a=squareToBoardPoint(u.slice(0,2)),b=squareToBoardPoint(u.slice(2,4));if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),off=(i-1)*7,ox=-dy/len*off,oy=dx/len*off,c=colors[i],x1=a.x+ox,y1=a.y+oy,x2=b.x+ox,y2=b.y+oy;ar.push(`<g><circle cx="${x1}" cy="${y1}" r="16" fill="${c}" opacity=".17"></circle><path class="engine-arrow-line" d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${c}" marker-end="url(#sfhead${i})"></path></g>`);});if(!ar.length)return'';const defs=colors.map((c,i)=>`<marker id="sfhead${i}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="${c}"></path></marker>`).join('');return`<svg class="engine-arrows" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"><defs>${defs}</defs>${ar.join('')}</svg>`;}
+function renderEngineArrowSvg(lines){if(!state.showBestMoves||(!state.analyzed&&!state.analyzing)||!lines?.length)return'';const colors=['#27c879','#56a8ff','#f0bd4e'],seen=new Set(),ar=[];lines.slice(0,3).forEach((x,i)=>{const u=x.pv?.[0]||x.bestmove;if(!u||u.length<4||seen.has(u))return;seen.add(u);const a=squareToBoardPoint(u.slice(0,2)),b=squareToBoardPoint(u.slice(2,4));if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),off=(i-1)*13,ox=-dy/len*off,oy=dx/len*off,c=colors[i],x1=a.x+ox,y1=a.y+oy,x2=b.x+ox,y2=b.y+oy;ar.push(`<g><circle cx="${x1}" cy="${y1}" r="25" fill="${c}" opacity=".25"></circle><path class="engine-arrow-line" d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${c}" marker-end="url(#sfhead${i})"></path></g>`);});if(!ar.length)return'';const defs=colors.map((c,i)=>`<marker id="sfhead${i}" markerWidth="26" markerHeight="26" refX="21" refY="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L23,13 L1,25 z" fill="${c}"></path></marker>`).join('');return`<svg class="engine-arrows" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"><defs>${defs}</defs>${ar.join('')}</svg>`;}
 function renderEngineLines(){if(!dom.engineBoardTools||!dom.engineLines)return;const active=state.analyzed||state.analyzing;dom.engineBoardTools.classList.remove('hidden');dom.showBestMoves.checked=state.showBestMoves;const lines=getVisibleCandidateLines(),fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen;dom.engineLinesStatus.textContent=lines.length?`${lines.length} сильні варіанти · хід ${gameAtPly().turn()==='w'?'білих':'чорних'}`:(active?'Stockfish ще рахує цю позицію…':'Стрілки з’являться після аналізу');dom.engineLines.classList.toggle('hidden',!active||!state.showBestMoves||!lines.length);if(!lines.length){dom.engineLines.innerHTML='';return;}dom.engineLines.innerHTML=lines.map((x,i)=>{const pv=x.pv||(x.bestmove?[x.bestmove]:[]),san=uciToSanForLine(fen,pv)||'Варіант формується…';let ev='—';if(x.score){const cp=cpToWhite(evalToCp(x.score),fen),mate=x.score.type==='mate'?mateToWhite(x.score.value,fen):null;ev=formatEval(cp,mate);}return`<div class="engine-variation"><span class="engine-variation-rank">${i+1}</span><span class="engine-variation-line">${escapeHtml(san)}</span><span class="engine-variation-eval">${escapeHtml(ev)}</span></div>`;}).join('');}
 function visualPieceGlyph(fen,uci){try{const c=new Chess();c.load(fen);const p=c.get(uci.slice(0,2));return p?PIECES[`${p.color}${p.type}`]:'♟';}catch{return'♟';}}
 function visualMoveStep(kind,title,fen,uci,detail){if(!uci||uci.length<4)return'';const info=getBestMoveInfo(fen,uci);if(!info)return'';return`<div class="visual-move-step ${kind}"><div><div class="visual-move-step-title">${escapeHtml(title)} <small>${escapeHtml(info.san)}</small></div><div class="visual-move-path"><span class="visual-square-tag">${info.from}</span><span class="visual-path-arrow">→</span><span class="visual-piece">${visualPieceGlyph(fen,uci)}</span><span class="visual-path-arrow">→</span><span class="visual-square-tag">${info.to}</span></div></div><span class="visual-move-desc">${escapeHtml(detail||'')}</span></div>`;}
@@ -1043,8 +1134,7 @@ function goToPly(ply) {
   }
   state.currentPly = nextPly;
   renderPosition();
-  const active = dom.movesList.querySelector('.move-cell.active');
-  if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  // Навігація по ходах не повинна прокручувати всю сторінку вниз.
 }
 
 function boardCanAcceptMove(){if(!state.playMode||state.analyzing||state.aiThinking)return false;const g=gameAtPly();return !(state.opponent==='engine'&&g.turn()!==state.humanColor);}
