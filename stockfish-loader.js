@@ -1,6 +1,7 @@
-/* Chess Inspector: local multi-version Stockfish loader.
-   Loads Stockfish directly from your GitHub Pages repository.
-   No CDN and no blob URLs for the engine. */
+/* Chess Inspector: local multi-version Stockfish bridge.
+   Keep the matching Stockfish JS and WASM files beside index.html.
+   The engine runs from its real same-origin URL (not a blob URL), and receives
+   the exact WASM URL through location.hash. */
 
 const ENGINE_FILES = {
   '19.0.1': {
@@ -14,182 +15,125 @@ const ENGINE_FILES = {
     wasm: './stockfish-18-lite-single.wasm'
   },
   '17.1.0': {
-    label: 'Stockfish 17.1 Lite Single',
+    label: 'Stockfish 17 Lite Single',
     js: './stockfish-17-lite-single.js',
     wasm: './stockfish-17-lite-single.wasm'
   }
 };
 
-const workerUrl = new URL(self.location.href);
-const requestedVersion = workerUrl.searchParams.get('engine') || '19.0.1';
+const params = new URL(self.location.href).searchParams;
+const requestedVersion = params.get('engine') || '19.0.1';
 const selected = ENGINE_FILES[requestedVersion];
-const CACHE_NAME = 'chess-inspector-coach-v8';
+const ASSET_CACHE = 'sf2-stockfish-assets-v1';
+
+let engineWorker = null;
+const pendingCommands = [];
 
 function report(percent, detail) {
   const value = Math.max(0, Math.min(100, Math.round(percent)));
   postMessage(`engine-progress:${value}|${detail}`);
 }
 
-async function readProgress(response, label, start, width, fromCache) {
+// The outer worker is a small bridge: commands from the page are queued until
+// the actual Stockfish worker has started, then forwarded unchanged.
+self.onmessage = (event) => {
+  if (engineWorker) {
+    engineWorker.postMessage(event.data);
+  } else {
+    pendingCommands.push(event.data);
+  }
+};
+
+async function openAssetCache() {
+  try {
+    return ('caches' in self) ? await caches.open(ASSET_CACHE) : null;
+  } catch (_) {
+    return null; // The browser's normal HTTP cache can still be used.
+  }
+}
+
+async function preloadAsset(url, label, start, width, cache) {
+  let response = null;
+  if (cache) {
+    try { response = await cache.match(url.href); } catch (_) {}
+  }
+
+  const fromCache = Boolean(response);
+  if (!response) {
+    report(start, `Завантаження ${label} з GitHub Pages…`);
+    response = await fetch(url.href, { cache: 'force-cache' });
+  }
+
+  if (!response || !response.ok) {
+    const status = response ? `HTTP ${response.status}` : 'немає відповіді';
+    throw new Error(`${label}: ${status}. Перевір, що файл лежить поруч з index.html: ${url.href}`);
+  }
+
+  // Store the response before consuming its body, so the real engine worker
+  // can load the exact same file from Cache Storage on the next request.
+  if (!fromCache && cache) {
+    try { await cache.put(url.href, response.clone()); } catch (_) {}
+  }
+
   const total = Number(response.headers.get('content-length')) || 0;
-
-  if (!response.body || typeof response.body.getReader !== 'function') {
+  if (!response.body || !response.body.getReader) {
     const data = await response.arrayBuffer();
-
-    report(
-      start + width,
-      `${label}: ${fromCache ? 'кеш' : 'завантажено'} (${(data.byteLength / 1048576).toFixed(2)} МБ)`
-    );
-
+    report(start + width, `${label}: ${fromCache ? 'кеш' : 'завантажено'} (${(data.byteLength / 1048576).toFixed(2)} МБ)`);
     return;
   }
 
   const reader = response.body.getReader();
   let received = 0;
-
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-
     received += value.byteLength;
-
-    const ratio = total > 0 ? Math.min(1, received / total) : 0;
-    const percent = total > 0 ? start + width * ratio : start;
-
-    const sizeText = `${(received / 1048576).toFixed(2)} МБ`;
-    const totalText = total > 0
-      ? ` / ${(total / 1048576).toFixed(2)} МБ`
-      : '';
-
-    report(percent, `${label}: ${sizeText}${totalText}`);
-  }
-
-  report(
-    start + width,
-    `${label}: ${fromCache ? 'знайдено в кеші' : 'завантажено'} (${(received / 1048576).toFixed(2)} МБ)`
-  );
-}
-
-async function prepareAsset(url, label, start, width, cache) {
-  let response = null;
-  let fromCache = false;
-
-  if (cache) {
-    try {
-      response = await cache.match(url.href);
-      fromCache = Boolean(response);
-    } catch (_) {
-      response = null;
+    if (total > 0) {
+      const ratio = Math.min(1, received / total);
+      report(start + width * ratio, `${label}: ${(received / 1048576).toFixed(2)} / ${(total / 1048576).toFixed(2)} МБ`);
     }
   }
-
-  if (!response) {
-    report(start, `Завантаження ${label} з GitHub Pages…`);
-
-    response = await fetch(url.href, {
-      cache: 'force-cache'
-    });
-  }
-
-  if (!response || !response.ok) {
-    const status = response
-      ? `HTTP ${response.status}`
-      : 'немає відповіді';
-
-    throw new Error(
-      `${label}: ${status}. Перевір, що файл лежить у корені SF2 поруч з index.html: ${url.href}`
-    );
-  }
-
-  if (!fromCache && cache) {
-    try {
-      await cache.put(url.href, response.clone());
-    } catch (_) {
-      // Browser HTTP cache can still be used.
-    }
-  }
-
-  await readProgress(response, label, start, width, fromCache);
+  report(start + width, `${label}: ${fromCache ? 'знайдено в кеші' : 'завантажено'} (${(received / 1048576).toFixed(2)} МБ)`);
 }
 
 (async () => {
   try {
-    if (!selected) {
-      throw new Error(`Невідома версія Stockfish: ${requestedVersion}`);
-    }
+    if (!selected) throw new Error(`Невідома версія Stockfish: ${requestedVersion}`);
 
     const scriptUrl = new URL(selected.js, self.location.href);
-    const expectedWasmUrl = new URL(selected.wasm, self.location.href);
-
-    const encodedWasmUrl = workerUrl.hash.slice(1).split(',')[0];
-
-    if (!encodedWasmUrl) {
-      throw new Error(
-        'Не передано адресу WASM. Онови index.html разом зі stockfish-loader.js.'
-      );
-    }
-
-    let wasmUrl;
-
-    try {
-      wasmUrl = new URL(
-        decodeURIComponent(encodedWasmUrl),
-        self.location.href
-      );
-    } catch (_) {
-      throw new Error(
-        'Некоректна адреса WASM у worker URL. Перевір оновлення index.html.'
-      );
-    }
-
-    if (
-      wasmUrl.origin !== self.location.origin ||
-      wasmUrl.href !== expectedWasmUrl.href
-    ) {
-      throw new Error(
-        `Адреса WASM не відповідає вибраній версії (${requestedVersion}). Очікується ${expectedWasmUrl.href}`
-      );
-    }
-
-    let cache = null;
-
-    try {
-      if ('caches' in self) {
-        cache = await caches.open(CACHE_NAME);
-      }
-    } catch (_) {
-      cache = null;
-    }
+    const wasmUrl = new URL(selected.wasm, self.location.href);
+    const cache = await openAssetCache();
 
     report(0, `Підготовка ${selected.label}`);
-
-    await prepareAsset(
-      scriptUrl,
-      selected.js.slice(2),
-      0,
-      8,
-      cache
-    );
-
-    await prepareAsset(
-      wasmUrl,
-      selected.wasm.slice(2),
-      8,
-      88,
-      cache
-    );
+    await preloadAsset(scriptUrl, selected.js.slice(2), 0, 8, cache);
+    await preloadAsset(wasmUrl, selected.wasm.slice(2), 8, 88, cache);
 
     report(98, `Запуск ${selected.label}…`);
 
-    // Import from the real GitHub Pages URL.
-    // Stockfish reads the WASM address from this worker's URL hash.
-    importScripts(scriptUrl.href);
+    // Stockfish's generated worker reads the WASM URL from its own URL hash.
+    // This avoids the broken blob: URL resolution that caused the HTTP 404.
+    const workerUrl = `${scriptUrl.href}#${encodeURIComponent(wasmUrl.href)}`;
+    engineWorker = new Worker(workerUrl, { name: `Stockfish-${requestedVersion}` });
 
-    report(99, 'Stockfish завантажений, очікування UCI…');
+    engineWorker.onmessage = (event) => {
+      const line = event.data;
+      if (typeof line === 'string' && line.includes('uciok')) {
+        report(99, 'Рушій запущено, перевірка готовності…');
+      }
+      postMessage(line);
+    };
 
+    engineWorker.onerror = (event) => {
+      const detail = event && event.message ? event.message : 'невідома помилка Worker';
+      postMessage(`loader-error:Помилка запуску ${selected.label}: ${detail}`);
+      try { engineWorker.terminate(); } catch (_) {}
+      engineWorker = null;
+    };
+
+    while (pendingCommands.length) {
+      engineWorker.postMessage(pendingCommands.shift());
+    }
   } catch (error) {
-    postMessage(
-      `loader-error:${error && error.message ? error.message : String(error)}`
-    );
+    postMessage(`loader-error:${error && error.message ? error.message : String(error)}`);
   }
 })();
