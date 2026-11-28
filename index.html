@@ -1304,14 +1304,8 @@ function ensureEngine() {
 
   state.engineReadyPromise = new Promise((resolve, reject) => {
     setEngineStatus('Завантаження рушія…', 'loading');
-    const wasmFiles = {
-      '19.0.1': 'stockfish-19-lite-single.wasm',
-      '18.0.8': 'stockfish-18-lite-single.wasm',
-      '17.1.0': 'stockfish-17-lite-single.wasm'
-    };
     const loaderUrl = new URL('./stockfish-loader.js', window.location.href);
     loaderUrl.searchParams.set('engine', state.engineVersion);
-    loaderUrl.hash = encodeURIComponent(new URL(`./${wasmFiles[state.engineVersion]}`, window.location.href).href);
     const worker = new Worker(loaderUrl.href);
     state.engine = worker;
     let uciOk = false;
