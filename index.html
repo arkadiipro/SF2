@@ -511,6 +511,62 @@ body{background:#302e2b}
  .piece-grade-badge{min-width:18px;height:18px;font-size:9px}
 }
 
+
+/* Compact controls and reliable export/import access */
+.topbar{height:56px;gap:8px}
+.topbar-right{gap:6px}
+.topbar .button{height:35px;padding:0 10px;font-size:10px}
+.moves-bottom{gap:8px}
+.moves-actions{display:flex;align-items:center;gap:12px}
+.export-pgn-button{color:#a9d77b;font-weight:1000;white-space:nowrap}
+#clearGameBtn{white-space:nowrap}
+.import-link-box{display:grid;gap:7px;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(9,16,25,.35)}
+.import-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.import-link-row input,.chess-user-input{min-width:0;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#0e1925;color:#edf3f9;font:inherit;font-size:11px;outline:none}
+.import-link-row input:focus,.chess-user-input:focus{border-color:rgba(134,183,247,.6)}
+.import-link-row .button{height:38px;padding:0 12px;font-size:10px}
+.chess-user-input{height:34px}
+.import-link-hint{margin:0;color:#91a2b6;font-size:9px;line-height:1.45}
+.moves-legend{gap:7px;padding-bottom:7px}
+.moves-legend span{font-size:7px}
+.moves-list{height:clamp(210px,29vw,360px)}
+.panel-heading{padding-top:11px;padding-bottom:8px}
+.analysis-content{padding-bottom:9px}
+.reason-card{margin:7px 0;padding:8px 9px}
+.reason-card p{margin-top:4px;line-height:1.45}
+.visual-explain{margin:8px 0;padding:8px}
+.visual-move-step{padding:5px 6px}
+.pv-block{margin-top:8px;padding:8px 9px}
+.analysis-settings{padding:10px 12px}
+.setting-note{margin:6px 0 8px}
+@media(max-width:760px){
+ .topbar{height:53px}
+ .topbar-right{gap:4px}
+ .topbar .button{height:32px;padding:0 7px;font-size:8px}
+ .topbar #pastePgnBtn{padding:0 6px}
+ .topbar #openPgnBtn{width:32px;flex:0 0 32px}
+ .game-meta{height:45px;margin-bottom:8px}
+ .board-column{padding:7px}
+ .board-wrap{max-width:min(100%,500px)}
+ .moves-list{height:220px;min-height:170px}
+ .panel-heading{padding:10px 11px 7px}
+ .moves-legend{padding:0 11px 7px}
+ .analysis-content{padding:0 11px 9px}
+ .reason-card{margin:6px 0;padding:8px}
+ .import-link-box{padding:8px;margin:9px 0}
+ .import-link-row{grid-template-columns:minmax(0,1fr) auto}
+ .import-link-row input{font-size:10px;padding:0 7px}
+ .import-link-row .button{padding:0 8px;font-size:9px}
+ .moves-actions{gap:8px}
+ .moves-bottom{padding:0 9px;font-size:8px}
+ .export-pgn-button{font-size:9px}
+}
+@media(max-width:380px){
+ .topbar .button{padding:0 5px;font-size:7px}
+ .topbar #pastePgnBtn{font-size:7px}
+ .moves-legend{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -523,6 +579,7 @@ body{background:#302e2b}
       <div class="topbar-right">
         <div class="engine-pill" id="enginePill"><span class="status-dot"></span><span id="engineStatus">Stockfish: підготовка…</span></div>
         <button class="button button-quiet" id="newGameBtn" type="button">Нова гра</button>
+        <button class="button button-outline" id="pastePgnBtn" type="button">PGN / URL</button>
         <button class="button button-primary" id="openPgnBtn" type="button"><span class="button-plus">＋</span> Завантажити PGN</button>
         <input id="fileInput" type="file" accept=".pgn,.txt,text/plain" hidden>
       </div>
@@ -536,7 +593,7 @@ body{background:#302e2b}
           <p class="welcome-subtitle">Грай прямо на дошці або завантаж PGN — Stockfish перевірить кожен хід і пояснить помилки.</p>
         </div>
         <div class="welcome-actions">
-          <button class="button button-outline" id="pastePgnBtn" type="button">Вставити PGN</button>
+          
           <button class="button button-quiet" id="loadSampleBtn" type="button">Приклад</button>
           <button class="button button-accent" id="analyzeBtn" type="button" disabled><span class="analyze-icon">▶</span> Аналізувати партію</button>
         </div>
@@ -589,7 +646,7 @@ body{background:#302e2b}
             <div class="play-instructions"><span class="play-live-dot"></span><span id="playStatusText">Локальна гра: білі ходять першими. Двоє гравців за одним пристроєм.</span></div>
             <div class="play-control-buttons">
               <button class="button button-outline play-small" id="undoMoveBtn" type="button" disabled>↶ Назад</button>
-              <button class="button button-outline play-small" id="exportPgnBtn" type="button" disabled>Зберегти PGN</button>
+              
             </div>
           </div>
           <div class="mini-stats" id="miniStats">
@@ -606,7 +663,7 @@ body{background:#302e2b}
           </div>
           <div class="moves-legend"><span><i class="legend-dot dot-brilliant"></i>Блискучий</span><span><i class="legend-dot dot-good"></i>Найкращий / добре</span><span><i class="legend-dot dot-inaccuracy"></i>Неточність</span><span><i class="legend-dot dot-mistake"></i>Помилка</span><span><i class="legend-dot dot-blunder"></i>Груба</span></div>
           <div class="moves-list" id="movesList"><div class="empty-moves"><div class="empty-icon">♟</div><strong>Твоя партія починається тут</strong><span>Зроби перший хід на дошці. Можна грати за обидві сторони на одному пристрої.</span></div></div>
-          <div class="moves-bottom"><span id="movesFooterText">Очікування PGN</span><button class="text-button" id="clearGameBtn" type="button" disabled>Очистити</button></div>
+          <div class="moves-bottom"><span id="movesFooterText">Очікування PGN</span><div class="moves-actions"><button class="text-button export-pgn-button" id="exportPgnBtn" type="button" disabled>⇩ PGN</button><button class="text-button" id="clearGameBtn" type="button" disabled>Очистити</button></div></div>
         </aside>
 
         <aside class="analysis-panel card">
@@ -693,6 +750,11 @@ body{background:#302e2b}
     <div class="modal-card">
       <div class="modal-header"><div><span class="panel-kicker">ІМПОРТ ПАРТІЇ</span><h2 id="pgnModalTitle">Встав PGN</h2></div><button class="icon-button" id="closePgnModal" aria-label="Закрити">×</button></div>
       <p class="modal-description">Встав повний текст партії у форматі PGN. Заголовки та коментарі будуть прочитані автоматично.</p>
+      <div class="import-link-box">
+        <div class="import-link-row"><input id="gameLinkInput" type="url" inputmode="url" placeholder="Посилання на гру: Chess.com або Lichess"><button class="button button-accent" id="importLinkBtn" type="button">Завантажити</button></div>
+        <input id="chessComUserInput" class="chess-user-input" type="text" autocomplete="off" placeholder="Нік Chess.com (потрібен для посилання на гру)">
+        <p class="import-link-hint" id="linkImportHint">Lichess: достатньо посилання. Chess.com: додай нік одного з гравців. Також працюють прямі посилання на .pgn.</p>
+      </div>
       <textarea id="pgnTextarea" spellcheck="false" placeholder='[Event "Casual Game"]&#10;[White "Player 1"]&#10;[Black "Player 2"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
       <div class="modal-footer"><span id="pgnError" class="error-text"></span><button class="button button-primary" id="importPgnBtn" type="button">Завантажити партію</button></div>
     </div>
@@ -734,6 +796,7 @@ const dom = {
   enginePill: $('enginePill'), engineStatus: $('engineStatus'), fileInput: $('fileInput'), openPgnBtn: $('openPgnBtn'),
   loadSampleBtn: $('loadSampleBtn'), newGameBtn: $('newGameBtn'), pastePgnBtn: $('pastePgnBtn'), analyzeBtn: $('analyzeBtn'), reanalyzeBtn: $('reanalyzeBtn'),
   pgnModal: $('pgnModal'), pgnTextarea: $('pgnTextarea'), pgnError: $('pgnError'), importPgnBtn: $('importPgnBtn'),
+  gameLinkInput: $('gameLinkInput'), chessComUserInput: $('chessComUserInput'), importLinkBtn: $('importLinkBtn'), linkImportHint: $('linkImportHint'),
   closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'),
   engineBoardTools: $('engineBoardTools'), showBestMoves: $('showBestMoves'), engineLines: $('engineLines'), engineLinesStatus: $('engineLinesStatus'),
   whiteName: $('whiteName'), blackName: $('blackName'), whiteRating: $('whiteRating'), blackRating: $('blackRating'),
@@ -904,6 +967,7 @@ function importPgn(pgn) {
 
   syncEngineGates();
   dom.clearGameBtn.disabled = false;
+  dom.exportPgnBtn.disabled = false;
   dom.movesCountBadge.textContent = moves.length;
   dom.movesFooterText.textContent = `${moves.length} півходів · ${headers.Result || '*'}`;
   syncEngineGates();
@@ -927,6 +991,102 @@ function importPgn(pgn) {
   drawChart();
   closePgnModal();
   showToast(`Завантажено партію: ${moves.length} ходів`);
+}
+
+async function importGameFromLink() {
+  const raw = dom.gameLinkInput.value.trim();
+  if (!raw) {
+    dom.linkImportHint.textContent = 'Встав посилання на партію Chess.com або Lichess.';
+    dom.gameLinkInput.focus();
+    return;
+  }
+  let url;
+  try {
+    url = new URL(raw);
+    if (url.protocol !== 'https:') throw new Error('Використовуй посилання, яке починається з https://');
+  } catch (error) {
+    dom.linkImportHint.textContent = error.message || 'Перевір посилання.';
+    return;
+  }
+
+  dom.importLinkBtn.disabled = true;
+  dom.importLinkBtn.textContent = 'Завантаження…';
+  dom.linkImportHint.textContent = 'Отримую партію…';
+  try {
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    let pgn = '';
+
+    if (host === 'lichess.org') {
+      const exportMatch = url.pathname.match(/^\/game\/export\/([A-Za-z0-9]{8,12})/);
+      const gameMatch = url.pathname.match(/^\/([A-Za-z0-9]{8,12})(?:\/|$)/);
+      const gameId = exportMatch?.[1] || gameMatch?.[1];
+      if (!gameId) throw new Error('Не знайшов ID партії. Потрібне звичайне посилання на гру Lichess.');
+      const response = await fetch(`https://lichess.org/game/export/${encodeURIComponent(gameId)}`, {
+        headers: { Accept: 'application/x-chess-pgn' }
+      });
+      if (!response.ok) throw new Error(`Lichess повернув помилку ${response.status}. Перевір, чи партія публічна.`);
+      pgn = await response.text();
+      if (!pgn.includes('[') || !/\b[1-9][0-9]*\./.test(pgn)) throw new Error('Lichess не повернув PGN для цієї партії.');
+
+    } else if (host === 'chess.com') {
+      const gameMatch = url.pathname.match(/\/game\/(live|daily)\/(\d+)/i);
+      const profileMatch = url.pathname.match(/^\/member\/([A-Za-z0-9_-]+)/i);
+      const gameId = gameMatch?.[2] || '';
+      let username = dom.chessComUserInput.value.trim();
+      if (/^https?:\/\//i.test(username)) {
+        try { username = new URL(username).pathname.match(/^\/member\/([^/]+)/i)?.[1] || ''; } catch { username = ''; }
+      }
+      if (!username && profileMatch) username = profileMatch[1];
+      username = username.replace(/^@/, '').trim();
+      if (!username) throw new Error('Для Chess.com вкажи нік одного з гравців у полі нижче. Публічний API шукає партію через архів гравця.');
+      if (!/^[A-Za-z0-9_-]{2,30}$/.test(username)) throw new Error('Перевір нік Chess.com.');
+
+      const archivesResponse = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/archives`);
+      if (!archivesResponse.ok) throw new Error(`Chess.com API: помилка ${archivesResponse.status} під час отримання архівів.`);
+      const archiveData = await archivesResponse.json();
+      const archives = Array.isArray(archiveData.archives) ? archiveData.archives.slice(-36).reverse() : [];
+      if (!archives.length) throw new Error('Не знайшов публічних архівів цього гравця.');
+
+      let found = null;
+      for (const archiveUrl of archives) {
+        const archiveResponse = await fetch(archiveUrl);
+        if (!archiveResponse.ok) {
+          if (archiveResponse.status === 429) throw new Error('Chess.com тимчасово обмежив запити. Спробуй трохи пізніше.');
+          continue;
+        }
+        const archive = await archiveResponse.json();
+        const games = Array.isArray(archive.games) ? archive.games : [];
+        found = games.find(item => {
+          if (!item.pgn) return false;
+          if (!gameId) return true;
+          try { return new URL(item.url).pathname.includes('/' + gameId); } catch { return String(item.url || '').includes(gameId); }
+        }) || null;
+        if (found) break;
+      }
+      if (!found?.pgn) {
+        throw new Error(gameId
+          ? 'Не знайшов цю гру в останніх 36 місяцях архіву. Перевір нік гравця або завантаж PGN через Share → PGN на Chess.com.'
+          : 'Не знайшов завершених партій в останніх 36 місяцях.');
+      }
+      pgn = found.pgn;
+
+    } else if (url.pathname.toLowerCase().endsWith('.pgn') || host === 'api.chess.com') {
+      const response = await fetch(url.href);
+      if (!response.ok) throw new Error(`Сервер PGN повернув помилку ${response.status}.`);
+      pgn = await response.text();
+    } else {
+      throw new Error('Підтримуються посилання на Lichess, Chess.com або прямий файл .pgn.');
+    }
+
+    importPgn(pgn);
+    dom.linkImportHint.textContent = 'Партію успішно завантажено.';
+  } catch (error) {
+    console.error('Імпорт партії за посиланням:', error);
+    dom.linkImportHint.textContent = error.message || 'Не вдалося завантажити партію. Спробуй вставити PGN вручну.';
+  } finally {
+    dom.importLinkBtn.disabled = false;
+    dom.importLinkBtn.textContent = 'Завантажити';
+  }
 }
 
 function clearGame() {
@@ -960,6 +1120,7 @@ function clearGame() {
   dom.reanalyzeBtn.disabled = true;
   dom.engineVersionSelect.disabled = false;
   dom.clearGameBtn.disabled = false;
+  dom.exportPgnBtn.disabled = !state.moves.length;
   dom.clearGameBtn.textContent = 'Нова гра';
   dom.playControls.classList.remove('hidden');
   dom.boardHint.textContent = 'Гра: обери фігуру та поле · ← → перегляд ходів';
@@ -1283,11 +1444,21 @@ function closePromotionModal() {
 function exportLocalPgn() {
   if (!state.moves.length) return;
   const game = gameAtPly(state.moves.length);
-  game.setHeader('Event', 'Chess Inspector Local Game');
-  game.setHeader('White', 'White');
-  game.setHeader('Black', 'Black');
-  game.setHeader('Date', new Date().toISOString().slice(0, 10).replaceAll('-', '.'));
-  game.setHeader('Result', game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : game.isDraw() ? '1/2-1/2' : '*');
+  const headers = state.headers || {};
+  for (const [key, value] of Object.entries(headers)) {
+    if (key && value !== undefined && value !== null && String(value).trim()) {
+      game.setHeader(key, String(value));
+    }
+  }
+  if (!headers.Event) game.setHeader('Event', 'Chess Inspector');
+  if (!headers.White) game.setHeader('White', 'White');
+  if (!headers.Black) game.setHeader('Black', 'Black');
+  if (!headers.Date || headers.Date === '????.??.??') {
+    game.setHeader('Date', new Date().toISOString().slice(0, 10).replaceAll('-', '.'));
+  }
+  const result = game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0')
+    : game.isDraw() ? '1/2-1/2' : '*';
+  game.setHeader('Result', headers.Result || result);
   const pgn = game.pgn({ maxWidth: 80, newline: '\n' });
   const blob = new Blob([pgn], { type: 'application/x-chess-pgn;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -1297,8 +1468,8 @@ function exportLocalPgn() {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
-  showToast('PGN-файл збережено. Його можна завантажити для аналізу.');
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('PGN-файл збережено з інформацією про партію.');
 }
 
 function evalToCp(score) {
@@ -2082,6 +2253,8 @@ dom.loadSampleBtn.addEventListener('click', () => {
 dom.pastePgnBtn.addEventListener('click', () => openPgnModal());
 dom.closePgnModal.addEventListener('click', closePgnModal);
 dom.pgnModal.addEventListener('click', (event) => { if (event.target === dom.pgnModal) closePgnModal(); });
+dom.importLinkBtn.addEventListener('click', importGameFromLink);
+dom.gameLinkInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') importGameFromLink(); });
 dom.importPgnBtn.addEventListener('click', () => {
   try { importPgn(dom.pgnTextarea.value); }
   catch (error) { dom.pgnError.textContent = error.message; }
@@ -2192,6 +2365,7 @@ document.addEventListener('drop', async (event) => {
 // Initial local two-player board.
 dom.clearGameBtn.disabled = false;
 dom.clearGameBtn.textContent = 'Нова гра';
+dom.exportPgnBtn.disabled = true;
 renderBoard(DEFAULT_FEN, null);
 renderMoveList();
 updateNavigation();
