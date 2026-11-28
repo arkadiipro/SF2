@@ -397,6 +397,7 @@ h1 span{color:#9bc6f4}
 .engine-board-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 9px;padding:9px 11px;border:1px solid rgba(115,166,234,.15);border-radius:10px;background:rgba(15,27,45,.68)}.engine-lines-toggle{display:flex;align-items:center;gap:8px;color:#c8d9ef;font-size:10px;font-weight:900;cursor:pointer}.engine-lines-toggle input{width:15px;height:15px;margin:0;accent-color:#69b1ff}.engine-lines-status{font-size:9px;color:#8196b6}
 .engine-lines{display:grid;gap:5px;margin:-2px 0 12px}.engine-variation{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 9px;border:1px solid rgba(123,165,218,.12);border-radius:8px;background:rgba(12,22,38,.65)}.engine-variation-rank{width:19px;height:19px;border-radius:6px;display:grid;place-items:center;background:rgba(105,174,249,.14);color:#a9d0ff;font-size:9px;font-weight:1000}.engine-variation-line{min-width:0;color:#c9d9ef;font-size:10px;line-height:1.45;overflow-wrap:anywhere}.engine-variation-eval{color:#8fd9b3;font-size:9px;font-weight:1000;white-space:nowrap}
 .visual-explain{margin:12px 0;padding:10px;border:1px solid rgba(111,173,255,.17);border-radius:11px;background:rgba(15,29,49,.6)}.visual-explain-heading{display:flex;align-items:center;gap:8px;color:#89baff;font-size:8px;letter-spacing:1.2px;font-weight:1000;margin-bottom:8px}.visual-explain-body{display:grid;gap:6px}.visual-move-step{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 8px;border:1px solid rgba(143,173,216,.1);border-radius:8px;background:rgba(4,12,24,.28)}.visual-move-step-title{display:flex;align-items:center;gap:6px;color:#d7e5f8;font-size:9px;font-weight:900;flex-wrap:wrap}.visual-move-step-title small{color:#8299b8;font-size:8px}.visual-move-path{display:flex;align-items:center;gap:7px;margin-top:5px}.visual-square-tag{min-width:27px;height:23px;padding:0 5px;display:grid;place-items:center;border-radius:5px;background:#263a55;color:#e4edf8;font-size:10px;font-weight:1000}.visual-piece{font-size:18px}.visual-path-arrow{color:#82b6f8;font-size:14px;font-weight:1000}.visual-move-desc{color:#8fa4c1;font-size:8px;text-align:right;line-height:1.4;max-width:94px}.visual-move-step.played{border-color:rgba(237,156,101,.25)}.visual-move-step.alternative{border-color:rgba(82,207,151,.24)}.visual-move-step.reply{border-color:rgba(103,173,255,.24)}.visual-empty{font-size:9px;color:#8195b1;line-height:1.5}
+.dot-brilliant{background:#69dcff}.dot-great{background:#d3a4ff}
 @media(max-width:760px){.engine-board-tools{padding:8px 9px}.engine-lines-toggle{font-size:9px}.engine-lines-status{font-size:8px}.engine-variation{padding:6px 7px;gap:6px}.engine-variation-line{font-size:9px}.piece-grade-badge{top:2px;right:2px;min-width:14px;height:14px;font-size:8px}.visual-move-desc{max-width:76px;font-size:7px}}
 </style>
 </head>
@@ -622,7 +623,7 @@ const dom = {
   loadSampleBtn: $('loadSampleBtn'), newGameBtn: $('newGameBtn'), pastePgnBtn: $('pastePgnBtn'), analyzeBtn: $('analyzeBtn'), reanalyzeBtn: $('reanalyzeBtn'),
   pgnModal: $('pgnModal'), pgnTextarea: $('pgnTextarea'), pgnError: $('pgnError'), importPgnBtn: $('importPgnBtn'),
   closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'),
-  engineBoardTools: $('engineBoardTools'), showBestMoves: $('showBestMoves'), engineLines: $('engineLines'), engineLinesStatus: $('engineLinesStatus'), visualSummaryBody: $('visualSummaryBody'),
+  engineBoardTools: $('engineBoardTools'), showBestMoves: $('showBestMoves'), engineLines: $('engineLines'), engineLinesStatus: $('engineLinesStatus'),
   whiteName: $('whiteName'), blackName: $('blackName'), whiteRating: $('whiteRating'), blackRating: $('blackRating'),
   eventName: $('eventName'), gameDate: $('gameDate'), movesList: $('movesList'), movesCountBadge: $('movesCountBadge'),
   movesFooterText: $('movesFooterText'), clearGameBtn: $('clearGameBtn'), toStartBtn: $('toStartBtn'), prevBtn: $('prevBtn'),
@@ -1703,8 +1704,8 @@ async function runAnalysis() {
       if (thisRun !== state.runId || state.cancelRequested) throw new Error('Аналіз зупинено.');
 
       const afterCp = evalToCp(after.score);
-      // UCI scores are relative to the side to move. After the played move
-      // the opponent is to move, so adding both scores gives the loss for mover.
+      // Stockfish scores are side-to-move relative. Negate the post-move
+      // score (the opponent is to move) to compare from the mover's perspective.
       const beforeMoverCp=evalToCp(previous.score),afterMoverCp=-afterCp;
       const lossCp=Math.max(0,Math.round(beforeMoverCp-afterMoverCp)),isBest=previous.bestmove===playedUci;
       const quality=classifyMove(lossCp,isBest,{missedWin:beforeMoverCp>=180&&afterMoverCp<=50,brilliant:isBest&&isBrilliantSacrifice(beforeFen,playedUci,previous.pv,afterMoverCp),great:isBest&&beforeMoverCp<=-250&&afterMoverCp>=-60});
@@ -1816,7 +1817,6 @@ function renderSelectedAnalysis() {
   const movePrefix = result.side === 'white' ? `${moveNumber}.` : `${moveNumber}...`;
   dom.selectedMoveTitle.textContent = `${movePrefix} ${result.san}`;
   dom.analysisExplanation.textContent = explainMove(result);
-  renderVisualExplanation(result);
   renderVisualExplanation(result);
   dom.whyBad.textContent = ['brilliant','great','best','excellent','good'].includes(result.quality)
     ? 'Рушій не знайшов великої тактичної втрати. Порівняй оцінку та продовження: навіть хороший хід не обов’язково є єдиним найкращим.'
