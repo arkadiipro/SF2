@@ -1010,6 +1010,8 @@ const state = {
   showBestMoves: true,
   liveCandidates: new Map(),
   bestMoveRequestId: 0,
+  liveSearchTask: null,
+  pendingBestMoveRefresh: false,
   dragFrom: null,
   pointerDrag: null,
   ignoreNextBoardClick: false,
@@ -1122,6 +1124,7 @@ function importPgn(pgn) {
   state.evaluations = [];
   state.liveCandidates.clear();
   state.bestMoveRequestId++;
+  state.pendingBestMoveRefresh=false;
   state.analyzed = false;
   state.cancelRequested = false;
   state.hintLevel = 0;
@@ -1270,6 +1273,7 @@ function clearGame() {
   state.evaluations = [];
   state.liveCandidates.clear();
   state.bestMoveRequestId++;
+  state.pendingBestMoveRefresh=false;
   state.analyzed = false;
   state.analyzing = false;
   state.cancelRequested = false;
@@ -1315,6 +1319,7 @@ function clearGame() {
   renderMoveList();
   renderPosition();
   drawChart();
+  if(state.showBestMoves)refreshBestMovesForPosition();
 }
 
 function openPgnModal(value = '') {
@@ -1414,25 +1419,41 @@ function getVisibleCandidateLines(){
 function renderEngineArrowSvg(lines){if(!state.showBestMoves||!lines?.length)return'';const colors=['#27c879','#56a8ff','#f0bd4e'],seen=new Set(),ar=[];lines.slice(0,3).forEach((x,i)=>{const u=x.pv?.[0]||x.bestmove;if(!u||u.length<4||seen.has(u))return;seen.add(u);const a=squareToBoardPoint(u.slice(0,2)),b=squareToBoardPoint(u.slice(2,4));if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),off=(i-1)*13,ox=-dy/len*off,oy=dx/len*off,c=colors[i],x1=a.x+ox,y1=a.y+oy,x2=b.x+ox,y2=b.y+oy;ar.push(`<g><circle cx="${x1}" cy="${y1}" r="25" fill="${c}" opacity=".25"></circle><path class="engine-arrow-line" d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${c}" marker-end="url(#sfhead${i})"></path></g>`);});if(!ar.length)return'';const defs=colors.map((c,i)=>`<marker id="sfhead${i}" markerWidth="26" markerHeight="26" refX="21" refY="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L23,13 L1,25 z" fill="${c}"></path></marker>`).join('');return`<svg class="engine-arrows" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"><defs>${defs}</defs>${ar.join('')}</svg>`;}
 function renderEngineLines(){if(!dom.engineBoardTools||!dom.engineLines)return;const active=state.analyzed||state.analyzing;dom.engineBoardTools.classList.remove('hidden');dom.showBestMoves.checked=state.showBestMoves;const lines=getVisibleCandidateLines(),fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen;dom.engineLinesStatus.textContent=lines.length?`${lines.length} сильні варіанти · хід ${gameAtPly().turn()==='w'?'білих':'чорних'}`:(active?'Stockfish ще рахує цю позицію…':'Очікування ходів рушія');dom.engineLines.classList.toggle('hidden',!state.showBestMoves||!lines.length);if(!lines.length){dom.engineLines.innerHTML='';return;}dom.engineLines.innerHTML=lines.map((x,i)=>{const pv=x.pv||(x.bestmove?[x.bestmove]:[]),san=uciToSanForLine(fen,pv)||'Варіант формується…';let ev='—';if(x.score){const cp=cpToWhite(evalToCp(x.score),fen),mate=x.score.type==='mate'?mateToWhite(x.score.value,fen):null;ev=formatEval(cp,mate);}return`<div class="engine-variation"><span class="engine-variation-rank">${i+1}</span><span class="engine-variation-line">${escapeHtml(san)}</span><span class="engine-variation-eval">${escapeHtml(ev)}</span></div>`;}).join('');}
 async function refreshBestMovesForPosition(){
-  if(!state.showBestMoves||state.analyzing||state.aiThinking||state.activeSearch)return;
+  if(!state.showBestMoves||state.analyzing||state.aiThinking)return;
   if(!dom.duelPanel.classList.contains('hidden'))return;
+  if(state.liveSearchTask){state.pendingBestMoveRefresh=true;return state.liveSearchTask;}
+  if(state.activeSearch)return;
   const fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen||DEFAULT_FEN;
   const analysis=state.evaluations[state.currentPly];
   if((analysis?.candidates?.length||analysis?.pv?.length)&&state.analyzed)return;
   if(state.liveCandidates.has(fen))return;
   const requestId=++state.bestMoveRequestId;
-  try{
-    await ensureEngine();
-    if(requestId!==state.bestMoveRequestId||!state.showBestMoves||state.analyzing||state.aiThinking)return;
-    const depth=Math.min(12,Math.max(8,Number(dom.depthSelect.value)||10));
-    state.engine?.postMessage('setoption name Skill Level value 20');
-    const result=await engineSearch(fen,depth);
-    if(requestId!==state.bestMoveRequestId||!state.showBestMoves)return;
-    const candidates=result.candidates?.length?result.candidates:[{pv:result.pv||[result.bestmove],score:result.score}];
-    state.liveCandidates.set(fen,candidates);
-    renderPosition();
-  }catch(error){
-    if(requestId===state.bestMoveRequestId)console.warn('Не вдалося отримати найкращі ходи:',error);
+  const task=(async()=>{
+    try{
+      await ensureEngine();
+      if(requestId!==state.bestMoveRequestId||!state.showBestMoves||state.analyzing||state.aiThinking)return;
+      const depth=Math.min(12,Math.max(8,Number(dom.depthSelect.value)||10));
+      state.engine?.postMessage('setoption name Skill Level value 20');
+      const result=await engineSearch(fen,depth);
+      if(requestId!==state.bestMoveRequestId||!state.showBestMoves)return;
+      const candidates=result.candidates?.length?result.candidates:[{pv:result.pv||[result.bestmove],score:result.score}];
+      state.liveCandidates.set(fen,candidates);
+      const currentFen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen||DEFAULT_FEN;
+      if(currentFen!==fen){state.pendingBestMoveRefresh=true;return;}
+      renderPosition();
+    }catch(error){
+      if(requestId===state.bestMoveRequestId)console.warn('Не вдалося отримати найкращі ходи:',error);
+    }
+  })();
+  state.liveSearchTask=task;
+  try{await task;}
+  finally{
+    if(state.liveSearchTask===task)state.liveSearchTask=null;
+    const pending=state.pendingBestMoveRefresh;
+    state.pendingBestMoveRefresh=false;
+    if(pending&&state.showBestMoves&&!state.analyzing&&!state.aiThinking&&!state.activeSearch&&dom.duelPanel.classList.contains('hidden')){
+      void refreshBestMovesForPosition();
+    }
   }
 }
 
@@ -1675,6 +1696,10 @@ async function requestEngineMove() {
   renderPosition();
   try {
     await ensureEngine();
+    if(state.liveSearchTask)await state.liveSearchTask.catch(()=>{});
+    if(!state.playMode||state.opponent!=='engine')return;
+    const currentGame=gameAtPly();
+    if(currentGame.fen()!==game.fen())return;
     state.engine?.postMessage('setoption name Skill Level value 20');
     const result = await engineSearch(game.fen(), state.aiDepth);
     if (state.opponent !== 'engine' || !state.playMode) return;
@@ -1687,6 +1712,7 @@ async function requestEngineMove() {
   } finally {
     state.aiThinking = false;
     renderPosition();
+    if(state.showBestMoves)refreshBestMovesForPosition();
   }
 }
 
@@ -1806,6 +1832,7 @@ async function changeEngineVersion(version) {
   state.evaluations = [];
   state.liveCandidates.clear();
   state.bestMoveRequestId++;
+  state.pendingBestMoveRefresh=false;
   state.analyzed = false;
   state.hintLevel = 0;
   dom.analysisContent.classList.add('hidden');
@@ -2230,6 +2257,7 @@ async function runAnalysis() {
 
   try {
     await ensureEngine();
+    if(state.liveSearchTask)await state.liveSearchTask.catch(()=>{});
     if (thisRun !== state.runId || state.cancelRequested) throw new Error('Аналіз зупинено.');
 
     const total = state.moves.length + 1;
@@ -2630,7 +2658,18 @@ function chooseDuelMove(search,level,isFirst){
   let draw=Math.random()*total;
   let chosen=pool[pool.length-1];
   for(let i=0;i<pool.length;i++){draw-=weights[i];if(draw<=0){chosen=pool[i];break;}}
-  const chosenUci=chosen.pv?.[0]||chosen.bestmove||search.bestmove;
+  let chosenUci=chosen.pv?.[0]||chosen.bestmove||search.bestmove;
+  if(isFirst&&duelState.lastFirstMove&&chosenUci===duelState.lastFirstMove){
+    const opening=new Chess();
+    const alternatives=opening.moves({verbose:true}).filter(move=>{
+      const uci=`${move.from}${move.to}${move.promotion||''}`;
+      return uci!==duelState.lastFirstMove;
+    });
+    if(alternatives.length){
+      const randomMove=alternatives[Math.floor(Math.random()*alternatives.length)];
+      chosenUci=`${randomMove.from}${randomMove.to}${randomMove.promotion||''}`;
+    }
+  }
   if(isFirst)duelState.lastFirstMove=chosenUci;
   return chosenUci;
 }
@@ -2657,12 +2696,14 @@ function downloadDuelPgn(){
 
 async function runDuelLoop(){
   if(duelState.busy)return;
-  if(state.analyzing||state.aiThinking||state.activeSearch){
+  if(state.analyzing||state.aiThinking||(state.activeSearch&&!state.liveSearchTask)){
     showToast('Спочатку заверши поточний аналіз або хід Stockfish.');return;
   }
   const runId=duelState.runId;
   duelState.busy=true;duelState.running=true;renderDuelView();
   try{
+    if(state.liveSearchTask)await state.liveSearchTask.catch(()=>{});
+    if(state.activeSearch)throw new Error('Рушій ще завершує попередній розрахунок.');
     await ensureEngine();
     while(duelState.running&&duelState.runId===runId&&duelState.moves.length<160){
       const fen=duelState.fens[duelState.moves.length]||DEFAULT_FEN;
@@ -2779,6 +2820,8 @@ dom.restorePgnBtn.addEventListener('click',restoreOriginalPgn);
 dom.analysisModeBtn.addEventListener('click',()=>setAppMode('analysis'));
 dom.duelModeBtn.addEventListener('click',()=>setAppMode('duel'));
 duelDom.back.addEventListener('click',()=>setAppMode('analysis'));
+duelDom.whiteLevelValue.textContent=duelDom.whiteLevel.value;
+duelDom.blackLevelValue.textContent=duelDom.blackLevel.value;
 duelDom.whiteLevel.addEventListener('input',()=>{duelDom.whiteLevelValue.textContent=duelDom.whiteLevel.value;});
 duelDom.blackLevel.addEventListener('input',()=>{duelDom.blackLevelValue.textContent=duelDom.blackLevel.value;});
 duelDom.generate.addEventListener('click',generateDuelGame);
@@ -2793,6 +2836,7 @@ dom.showBestMoves.addEventListener('change',()=>{
   state.showBestMoves=dom.showBestMoves.checked;
   renderPosition();
   renderDuelView();
+  dom.engineLinesStatus.textContent=state.showBestMoves?'Показ найкращих ходів увімкнено':'Показ найкращих ходів вимкнено';
   if(state.showBestMoves)refreshBestMovesForPosition();
 });
 dom.undoMoveBtn.addEventListener('click', () => {
