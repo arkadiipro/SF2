@@ -790,7 +790,7 @@ body{background:#302e2b}
 
       <section class="duel-panel card hidden" id="duelPanel">
         <div class="duel-header">
-          <div><span class="panel-kicker">SELF PLAY · STOCKFISH ENGINE</span><h2>Stockfish проти Stockfish</h2><p>Рушій грає обома кольорами. Натискай на ходи, щоб переглядати позицію та пояснення.</p></div>
+          <div><span class="panel-kicker">SELF PLAY · STOCKFISH ENGINE</span><h2>Stockfish проти Stockfish</h2><p>Один локальний Stockfish грає за обидві сторони. Натискай на ходи, щоб переглядати позиції та пояснення.</p></div>
           <button class="button button-quiet duel-back-button" id="duelBackBtn" type="button">← До аналізу</button>
         </div>
         <div class="duel-controls">
@@ -1503,6 +1503,9 @@ function restoreOriginalPgn(){
   dom.gameDate.textContent=[state.headers.Date,state.headers.Site].filter(v=>v&&v!=='????.??.??').join(' · ')||'PGN імпортовано';
   dom.boardHint.textContent='Перегляд партії: ← → або кнопки під дошкою';
   dom.movesFooterText.textContent=`${state.moves.length} півходів · ${state.headers.Result||'*'}`;
+  dom.analyzedCount.textContent=String(state.analysis.length);
+  dom.chartEmpty.classList.toggle('hidden',state.analyzed);
+  if(state.analyzed)updateSummary();
   renderPosition();drawChart();syncEngineGates();
   showToast('Повернув оригінальну партію PGN.');
 }
@@ -2541,7 +2544,7 @@ function buildDuelPgn(){
   game.setHeader('White','Stockfish');
   game.setHeader('Black','Stockfish');
   game.setHeader('Result',game.isCheckmate()?(game.turn()==='w'?'0-1':'1-0'):game.isDraw()?'1/2-1/2':'*');
-  return game.pgn({maxWidth:80,newline:'\\n'});
+  return game.pgn({maxWidth:80,newline:'\n'});
 }
 
 function downloadDuelPgn(){
