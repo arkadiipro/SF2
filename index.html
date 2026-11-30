@@ -567,6 +567,79 @@ body{background:#302e2b}
  .moves-legend{display:none}
 }
 
+
+/* Desktop drag, best-move control and self-play workspace */
+.engine-board-tools{display:flex!important;visibility:visible!important}
+.engine-lines-toggle{display:flex!important}
+.square{user-select:none;-webkit-user-select:none}
+.square.dragging .piece{opacity:.3}
+.square.drag-over{box-shadow:inset 0 0 0 4px rgba(129,182,76,.95)!important;z-index:7}
+.restore-pgn-button{color:#a9d77b;font-size:9px;white-space:nowrap}
+.mode-nav{display:flex;align-items:center;gap:6px;margin:4px 0 12px}
+.mode-tab{height:34px;padding:0 14px;border:1px solid rgba(255,255,255,.1);border-radius:7px;background:#262421;color:#b7b3ab;font:900 10px Nunito,system-ui,sans-serif}
+.mode-tab.is-active{background:#405d2e;color:#f4f6ef;border-color:#81b64c}
+.duel-panel{padding:15px;background:#262421;border:0;border-radius:8px;box-shadow:none}
+.duel-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.duel-header h2{margin:4px 0 3px;font-size:20px}
+.duel-header p{margin:0;color:#a9a59e;font-size:10px;line-height:1.5}
+.duel-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding:10px;margin-bottom:9px;border-radius:7px;background:#211f1c}
+.duel-controls label{display:grid;gap:4px;color:#bdb9b1;font-size:9px;font-weight:900}
+.duel-controls select{height:34px;min-width:90px;padding:0 8px;border:1px solid rgba(255,255,255,.1);border-radius:6px;background:#302e2b;color:#eee;font:inherit;font-size:10px}
+.duel-controls .button{height:34px;font-size:9px;padding:0 11px}
+.duel-status-row{display:flex;justify-content:space-between;gap:10px;color:#a8c985;font-size:10px;font-weight:900;padding:0 2px 10px}
+.duel-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:12px;align-items:start}
+.duel-board-column,.duel-moves-column{min-width:0;padding:12px;border-radius:7px;background:#211f1c}
+.duel-board-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;color:#c8c4bb;font-size:10px;font-weight:900}
+.duel-board-wrap{width:min(100%,650px);margin:auto}
+.duel-board{width:100%;border:0;border-radius:3px;box-shadow:none}
+.duel-board .square:disabled{opacity:1;cursor:default}
+.duel-navigation{display:flex;justify-content:center;align-items:center;gap:6px;margin:9px 0;color:#bdb9b1;font-size:10px}
+.duel-navigation .nav-button{width:35px;height:31px}
+.duel-explanation{margin-top:12px;padding:11px;border:1px solid rgba(255,255,255,.08);border-radius:7px;background:#302e2b}
+.duel-explanation h3{margin:5px 0;font-size:15px}
+.duel-explanation>p{margin:5px 0 9px;color:#c5c0b7;font-size:10px;line-height:1.6}
+.duel-eval-row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:10px;color:#aaa69d}
+.duel-eval-row strong{color:#a9d77b}
+.duel-pv{padding:8px;border-radius:6px;background:#211f1c}
+.duel-pv span{color:#8eaa71;font-size:8px;font-weight:900;text-transform:uppercase}
+.duel-pv p{margin:4px 0 0;color:#d4d0c8;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.duel-moves-heading{display:flex;align-items:center;justify-content:space-between;padding:1px 1px 9px}
+.duel-moves-heading h3{margin:3px 0 0;font-size:15px}
+.duel-moves-list{height:min(66vh,620px);min-height:240px;overflow:auto;padding:7px;border-radius:6px;background:#302e2b;scrollbar-width:thin}
+.duel-move-row{display:grid;grid-template-columns:27px 1fr 1fr;gap:5px;align-items:center;min-height:34px;padding:2px 4px;border-radius:5px}
+.duel-move-row:nth-child(odd){background:rgba(255,255,255,.025)}
+.duel-move{min-width:0;height:28px;border:0;border-radius:4px;background:transparent;color:#eee9df;text-align:left;padding:0 7px;font:800 11px Nunito,system-ui,sans-serif}
+.duel-move:hover{background:#47443e}
+.duel-move.active{background:#435c31;color:#fff;box-shadow:inset 3px 0 #9acb68}
+.duel-note{margin:9px 2px 0;color:#8d8980;font-size:8px;line-height:1.5}
+@media(min-width:761px){
+ .mode-nav{margin-top:7px}
+}
+@media(max-width:760px){
+ .mode-nav{margin:6px 0 8px}
+ #analysisModeBtn{display:none}
+ #duelModeBtn{width:100%;height:34px;justify-content:center}
+ .duel-panel{padding:8px;border-radius:7px}
+ .duel-header{align-items:flex-start}
+ .duel-header h2{font-size:16px}
+ .duel-header p{font-size:9px;max-width:245px}
+ .duel-back-button{height:31px!important;padding:0 8px!important;font-size:8px!important}
+ .duel-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px}
+ .duel-controls label{font-size:8px}
+ .duel-controls select{width:100%;height:31px}
+ .duel-controls .button{height:32px;padding:0 6px;font-size:8px}
+ .duel-status-row{font-size:9px}
+ .duel-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+ .duel-board-column,.duel-moves-column{padding:8px}
+ .duel-board-wrap{width:100%;max-width:520px}
+ .duel-navigation .nav-button{width:34px;height:30px}
+ .duel-explanation{padding:9px;margin-top:8px}
+ .duel-explanation h3{font-size:13px}
+ .duel-explanation>p{font-size:9px}
+ .duel-moves-list{height:220px;min-height:160px}
+ .duel-note{font-size:7px}
+}
+
 </style>
 </head>
 <body>
@@ -586,6 +659,10 @@ body{background:#302e2b}
     </header>
 
     <main>
+      <nav class="mode-nav" aria-label="Режими">
+        <button class="mode-tab is-active" id="analysisModeBtn" type="button">Аналіз партії</button>
+        <button class="mode-tab" id="duelModeBtn" type="button">♟ Stockfish vs Stockfish</button>
+      </nav>
       <section class="welcome-row">
         <div>
           <div class="eyebrow"><span class="eyebrow-line"></span> ШАХОВА АНАЛІТИКА</div>
@@ -604,7 +681,7 @@ body{background:#302e2b}
   <button class="mobile-tab" type="button" data-mobile-tab="analysis"><span>⌕</span>Аналіз</button>
   <button class="mobile-tab" type="button" data-mobile-tab="stats"><span>▥</span>Статистика</button>
 </nav>
-      <section class="game-meta card" aria-label="Інформація про партію">
+      <section class="game-meta card" id="gameMeta" aria-label="Інформація про партію">
         <div class="player-meta">
           <div class="avatar avatar-white">♔</div>
           <div class="player-text"><strong id="whiteName">Білі</strong><span id="whiteRating">Гравець 1</span></div>
@@ -633,6 +710,7 @@ body{background:#302e2b}
               <button class="nav-button nav-play" id="nextBtn" title="Наступний хід" aria-label="Наступний хід">→</button>
               <button class="nav-button" id="toEndBtn" title="В кінець" aria-label="В кінець">⏭</button>
             </div>
+            <button class="text-button restore-pgn-button hidden" id="restorePgnBtn" type="button">↶ Оригінальний PGN</button>
             <div class="board-hint" id="boardHint">Гра: обери фігуру та поле · ← → перегляд ходів</div>
           </div>
           <div class="engine-board-tools hidden" id="engineBoardTools"><label class="engine-lines-toggle"><input id="showBestMoves" type="checkbox" checked><span>Показувати найкращі ходи суперника</span></label><span class="engine-lines-status" id="engineLinesStatus">Стрілки з’являться після аналізу</span></div>
@@ -710,7 +788,49 @@ body{background:#302e2b}
         </aside>
       </section>
 
-      <section class="bottom-grid">
+      <section class="duel-panel card hidden" id="duelPanel">
+        <div class="duel-header">
+          <div><span class="panel-kicker">SELF PLAY · STOCKFISH ENGINE</span><h2>Stockfish проти Stockfish</h2><p>Рушій грає обома кольорами. Натискай на ходи, щоб переглядати позицію та пояснення.</p></div>
+          <button class="button button-quiet duel-back-button" id="duelBackBtn" type="button">← До аналізу</button>
+        </div>
+        <div class="duel-controls">
+          <label>Глибина білих <select id="duelWhiteDepth"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option></select></label>
+          <label>Глибина чорних <select id="duelBlackDepth"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option></select></label>
+          <label>Швидкість <select id="duelDelay"><option value="250">Швидко</option><option value="700" selected>Нормально</option><option value="1400">Повільно</option></select></label>
+          <button class="button button-accent" id="duelGenerateBtn" type="button">▶ Генерувати партію</button>
+          <button class="button button-outline" id="duelPauseBtn" type="button" disabled>Пауза</button>
+          <button class="button button-outline" id="duelExportBtn" type="button" disabled>⇩ PGN</button>
+          <button class="button button-primary" id="duelAnalyzeBtn" type="button" disabled>Розібрати партію</button>
+        </div>
+        <div class="duel-status-row"><span id="duelStatus">Готовий до запуску</span><span id="duelMoveCounter">0 ходів</span></div>
+        <div class="duel-layout">
+          <div class="duel-board-column">
+            <div class="duel-board-top"><span>♔ Білі — Stockfish</span><span>♚ Чорні — Stockfish</span></div>
+            <div class="duel-board-wrap"><div class="chessboard duel-board" id="duelBoard" aria-label="Дошка автогри Stockfish"></div></div>
+            <div class="duel-navigation">
+              <button class="nav-button" id="duelToStartBtn" type="button" disabled>⏮</button>
+              <button class="nav-button" id="duelPrevBtn" type="button" disabled>←</button>
+              <span id="duelPlyLabel">0 / 0</span>
+              <button class="nav-button" id="duelNextBtn" type="button" disabled>→</button>
+              <button class="nav-button" id="duelToEndBtn" type="button" disabled>⏭</button>
+            </div>
+            <div class="duel-explanation">
+              <span class="panel-kicker">ЧОМУ STOCKFISH ЗІГРАВ ЦЕЙ ХІД</span>
+              <h3 id="duelExplanationTitle">Початкова позиція</h3>
+              <p id="duelExplanationText">Натисни «Генерувати партію». Тут з’являтиметься пояснення кожного ходу.</p>
+              <div class="duel-eval-row"><span>Оцінка позиції</span><strong id="duelEval">—</strong></div>
+              <div class="duel-pv"><span>Розрахована лінія Stockfish</span><p id="duelPv">—</p></div>
+            </div>
+          </div>
+          <aside class="duel-moves-column">
+            <div class="duel-moves-heading"><div><span class="panel-kicker">LIVE GAME</span><h3>Ходи партії</h3></div><span class="count-badge" id="duelMovesBadge">0</span></div>
+            <div class="duel-moves-list" id="duelMovesList"><div class="empty-moves"><div class="empty-icon">♞</div><strong>Партія ще не почалася</strong><span>Stockfish буде ходити за білих і чорних автоматично.</span></div></div>
+            <div class="duel-note">Пояснення формуються з обраного ходу, тактичних ознак і варіанту, який розрахував Stockfish. Це не текст, який сам рушій генерує природною мовою.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="bottom-grid" id="bottomGrid">
         <div class="card evaluation-card">
           <div class="panel-heading"><div><span class="panel-kicker">ПОЗИЦІЯ</span><h2>Графік оцінки</h2></div><span class="chart-unit">перевага білих / чорних</span></div>
           <div class="chart-wrap"><canvas id="evaluationChart" width="900" height="220" aria-label="Графік оцінки партії"></canvas><div class="chart-empty" id="chartEmpty">Графік з'явиться після аналізу</div></div>
@@ -797,7 +917,8 @@ const dom = {
   loadSampleBtn: $('loadSampleBtn'), newGameBtn: $('newGameBtn'), pastePgnBtn: $('pastePgnBtn'), analyzeBtn: $('analyzeBtn'), reanalyzeBtn: $('reanalyzeBtn'),
   pgnModal: $('pgnModal'), pgnTextarea: $('pgnTextarea'), pgnError: $('pgnError'), importPgnBtn: $('importPgnBtn'),
   gameLinkInput: $('gameLinkInput'), chessComUserInput: $('chessComUserInput'), importLinkBtn: $('importLinkBtn'), linkImportHint: $('linkImportHint'),
-  closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'),
+  closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'), restorePgnBtn: $('restorePgnBtn'),
+  analysisModeBtn: $('analysisModeBtn'), duelModeBtn: $('duelModeBtn'), duelPanel: $('duelPanel'),
   engineBoardTools: $('engineBoardTools'), showBestMoves: $('showBestMoves'), engineLines: $('engineLines'), engineLinesStatus: $('engineLinesStatus'),
   whiteName: $('whiteName'), blackName: $('blackName'), whiteRating: $('whiteRating'), blackRating: $('blackRating'),
   eventName: $('eventName'), gameDate: $('gameDate'), movesList: $('movesList'), movesCountBadge: $('movesCountBadge'),
@@ -818,6 +939,15 @@ const dom = {
   blackAccuracy: $('blackAccuracy'), analyzedCount: $('analyzedCount'), evalBarWhite: $('evalBarWhite'), evalBarScore: $('evalBarScore'),
   chart: $('evaluationChart'), chartEmpty: $('chartEmpty'), engineVersionSelect: $('engineVersionSelect'), engineVersionBadge: $('engineVersionBadge'), engineLocalNote: $('engineLocalNote'), coachSideSelect: $('coachSideSelect'), coachWeaknesses: $('coachWeaknesses'), trainingSummary: $('trainingSummary'), trainingPlan: $('trainingPlan'), inaccuracyCount: $('inaccuracyCount'), mistakeCount: $('mistakeCount'),
   blunderCount: $('blunderCount'), summaryFoot: $('summaryFoot'), toast: $('toast'),
+};
+const duelDom = {
+  board:$('duelBoard'), status:$('duelStatus'), counter:$('duelMoveCounter'), list:$('duelMovesList'),
+  movesBadge:$('duelMovesBadge'), whiteDepth:$('duelWhiteDepth'), blackDepth:$('duelBlackDepth'),
+  delay:$('duelDelay'), generate:$('duelGenerateBtn'), pause:$('duelPauseBtn'), export:$('duelExportBtn'),
+  analyze:$('duelAnalyzeBtn'), back:$('duelBackBtn'), toStart:$('duelToStartBtn'), prev:$('duelPrevBtn'),
+  next:$('duelNextBtn'), toEnd:$('duelToEndBtn'), plyLabel:$('duelPlyLabel'),
+  explanationTitle:$('duelExplanationTitle'), explanationText:$('duelExplanationText'),
+  eval:$('duelEval'), pv:$('duelPv'),
 };
 
 const state = {
@@ -856,6 +986,11 @@ const state = {
   dragFrom: null,
   pointerDrag: null,
   ignoreNextBoardClick: false,
+  reviewOriginal: null,
+};
+const duelState = {
+  moves: [], fens: [DEFAULT_FEN], details: [], currentPly: 0,
+  running: false, busy: false, done: false, runId: 0,
 };
 
 const PIECES = {
@@ -946,6 +1081,8 @@ function importPgn(pgn) {
   state.headers = headers;
   state.startFen = startFen;
   state.playMode = false;
+  state.reviewOriginal = null;
+  dom.restorePgnBtn.classList.add('hidden');
   state.aiThinking = false;
   state.selectedSquare = null;
   state.pendingPromotion = null;
@@ -1104,6 +1241,8 @@ function clearGame() {
   state.cancelRequested = false;
   state.hintLevel = 0;
   state.playMode = true;
+  state.reviewOriginal = null;
+  dom.restorePgnBtn.classList.add('hidden');
   state.aiThinking = false;
   state.selectedSquare = null;
   state.pendingPromotion = null;
@@ -1121,6 +1260,7 @@ function clearGame() {
   dom.engineVersionSelect.disabled = false;
   dom.clearGameBtn.disabled = false;
   dom.exportPgnBtn.disabled = !state.moves.length;
+  dom.restorePgnBtn.classList.add('hidden');
   dom.clearGameBtn.textContent = 'Нова гра';
   dom.playControls.classList.remove('hidden');
   dom.boardHint.textContent = 'Гра: обери фігуру та поле · ← → перегляд ходів';
@@ -1241,7 +1381,7 @@ function renderBoard(fen,lastMove){
   const ro=state.flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],fo=state.flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
   const lastFrom=lastMove?.from,lastTo=lastMove?.to,selected=state.currentPly>0?state.analysis[state.currentPly-1]:null,grade=selected?qualityLabel(selected.quality):null;
   const hf=state.hintLevel>=1?selected?.bestUci?.slice(0,2):null,ht=state.hintLevel>=2?selected?.bestUci?.slice(2,4):null;
-  const canPlay=state.playMode&&!state.analyzing&&!state.aiThinking&&!(state.opponent==='engine'&&game.turn()!==state.humanColor),legal=new Map();
+  const canPlay=boardCanAcceptMove(),legal=new Map();
   if(canPlay&&state.selectedSquare&&!game.isGameOver())for(const m of game.moves({square:state.selectedSquare,verbose:true}))legal.set(m.to,Boolean(m.captured));
   const squares=[];
   for(const ri of ro)for(const fi of fo){
@@ -1250,8 +1390,8 @@ function renderBoard(fen,lastMove){
     if(legal.has(name))cls.push(legal.get(name)?'legal-capture':'legal-target');if(name===hf)cls.push('hint-from');if(name===ht)cls.push('hint-to');
     const symbol=piece?PIECES[`${piece.color}${piece.type}`]:'',rankHtml=(state.flipped?fi===7:fi===0)?`<span class="coord coord-rank">${rank}</span>`:'',fileHtml=(state.flipped?ri===0:ri===7)?`<span class="coord coord-file">${file}</span>`:'';
     const pieceHtml=piece?`<span class="piece ${piece.color==='w'?'white-piece':'black-piece'}">${symbol}</span>`:'',gradeHtml=name===lastTo&&grade?`<span class="piece-grade-badge grade-${grade.className}" title="${escapeHtml(grade.label)}">${grade.symbol}</span>`:'';
-    const draggable=canPlay&&piece&&piece.color===game.turn()?'draggable="true"':'',disabled=canPlay?'':'disabled';
-    squares.push(`<button type="button" class="${cls.join(' ')}" data-square="${name}" ${draggable} aria-label="${name}${piece?` ${piece.color==='w'?'біла':'чорна'} фігура`:''}" ${disabled}>${rankHtml}${pieceHtml}${gradeHtml}${fileHtml}</button>`);
+    const disabled=canPlay?'':'disabled';
+    squares.push(`<button type="button" class="${cls.join(' ')}" data-square="${name}" aria-label="${name}${piece?` ${piece.color==='w'?'біла':'чорна'} фігура`:''}" ${disabled}>${rankHtml}${pieceHtml}${gradeHtml}${fileHtml}</button>`);
   }
   dom.board.innerHTML=squares.join('')+renderEngineArrowSvg(getVisibleCandidateLines());
 }
@@ -1298,18 +1438,74 @@ function goToPly(ply) {
   // Навігація по ходах не повинна прокручувати всю сторінку вниз.
 }
 
-function boardCanAcceptMove(){if(!state.playMode||state.analyzing||state.aiThinking)return false;const g=gameAtPly();return !(state.opponent==='engine'&&g.turn()!==state.humanColor);}
+function boardCanAcceptMove(){
+  if(state.analyzing||state.aiThinking)return false;
+  const g=gameAtPly();
+  if(state.trainingPuzzle)return !g.isGameOver();
+  if(!state.playMode)return state.moves.length>0&&!g.isGameOver();
+  return !(state.opponent==='engine'&&g.turn()!==state.humanColor);
+}
 function attemptBoardMove(from,to){if(!from||!to||from===to||!boardCanAcceptMove())return false;const g=gameAtPly(),moves=g.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!moves.length)return false;if(moves.some(m=>m.promotion)){state.pendingPromotion={from,to};state.selectedSquare=from;dom.promotionModal.classList.remove('hidden');return true;}commitLocalMove(from,to);return true;}
 function clearBoardDragStyles(){dom.board.querySelectorAll('.dragging,.drag-over').forEach(e=>e.classList.remove('dragging','drag-over'));}
 function handleBoardDragStart(e){const sq=e.target.closest('[data-square]');if(!sq||!boardCanAcceptMove()){e.preventDefault();return;}const from=sq.dataset.square,g=gameAtPly(),p=g.get(from);if(!p||p.color!==g.turn()){e.preventDefault();return;}state.dragFrom=from;state.selectedSquare=from;if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',from);}sq.classList.add('dragging');}
 function handleBoardDragOver(e){if(!state.dragFrom||!boardCanAcceptMove())return;const sq=e.target.closest('[data-square]');if(!sq)return;const ok=gameAtPly().moves({square:state.dragFrom,verbose:true}).some(m=>m.to===sq.dataset.square);if(!ok)return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';dom.board.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));sq.classList.add('drag-over');}
 function handleBoardDrop(e){const sq=e.target.closest('[data-square]');if(!sq||!state.dragFrom)return;e.preventDefault();const from=state.dragFrom,to=sq.dataset.square;state.dragFrom=null;clearBoardDragStyles();if(!attemptBoardMove(from,to)){state.selectedSquare=null;renderPosition();}}
 function handleBoardDragEnd(){const from=state.dragFrom;state.dragFrom=null;clearBoardDragStyles();if(from&&state.selectedSquare===from)renderPosition();}
-function handleBoardPointerDown(e){if(e.pointerType!=='touch'||!boardCanAcceptMove())return;const sq=e.target.closest('[data-square]');if(!sq)return;const from=sq.dataset.square,g=gameAtPly(),p=g.get(from);if(!p||p.color!==g.turn())return;const ghost=document.getElementById('dragPieceGhost')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'dragPieceGhost'}));ghost.textContent=PIECES[`${p.color}${p.type}`];ghost.style.display='none';state.pointerDrag={pointerId:e.pointerId,from,x:e.clientX,y:e.clientY,active:false,ghost};}
-function handleBoardPointerMove(e){const d=state.pointerDrag;if(!d||e.pointerId!==d.pointerId)return;if(!d.active&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;d.active=true;e.preventDefault();state.selectedSquare=d.from;const ghost=d.ghost;if(ghost){ghost.style.display='grid';ghost.style.left=`${e.clientX}px`;ghost.style.top=`${e.clientY}px`;}const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-square]');dom.board.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));if(target&&gameAtPly().moves({square:d.from,verbose:true}).some(m=>m.to===target.dataset.square))target.classList.add('drag-over');dom.board.querySelector(`[data-square="${d.from}"]`)?.classList.add('dragging');}
-function handleBoardPointerUp(e){const d=state.pointerDrag;if(!d||e.pointerId!==d.pointerId)return;state.pointerDrag=null;if(d.ghost)d.ghost.style.display='none';if(!d.active)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-square]'),to=target?.dataset.square;clearBoardDragStyles();state.ignoreNextBoardClick=true;if(to)attemptBoardMove(d.from,to);else{state.selectedSquare=null;renderPosition();}window.setTimeout(()=>{state.ignoreNextBoardClick=false;},100);}
+function handleBoardPointerDown(e){
+  if(!boardCanAcceptMove()||(e.pointerType==='mouse'&&e.button!==0))return;
+  const sq=e.target.closest('[data-square]');if(!sq)return;
+  const from=sq.dataset.square,g=gameAtPly(),p=g.get(from);
+  if(!p||p.color!==g.turn())return;
+  const ghost=document.getElementById('dragPieceGhost')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'dragPieceGhost'}));
+  ghost.textContent=PIECES[`${p.color}${p.type}`];ghost.style.display='none';
+  state.pointerDrag={pointerId:e.pointerId,from,x:e.clientX,y:e.clientY,active:false,ghost};
+  try{sq.setPointerCapture(e.pointerId);}catch{}
+}
+function handleBoardPointerMove(e){
+  const d=state.pointerDrag;if(!d||e.pointerId!==d.pointerId)return;
+  if(!d.active&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
+  d.active=true;e.preventDefault();state.selectedSquare=d.from;
+  if(d.ghost){d.ghost.style.display='grid';d.ghost.style.left=`${e.clientX}px`;d.ghost.style.top=`${e.clientY}px`;}
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-square]');
+  dom.board.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));
+  if(target&&gameAtPly().moves({square:d.from,verbose:true}).some(m=>m.to===target.dataset.square))target.classList.add('drag-over');
+  dom.board.querySelector(`[data-square="${d.from}"]`)?.classList.add('dragging');
+}
+function handleBoardPointerUp(e){
+  const d=state.pointerDrag;if(!d||e.pointerId!==d.pointerId)return;
+  state.pointerDrag=null;if(d.ghost)d.ghost.style.display='none';
+  if(!d.active)return;
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-square]'),to=target?.dataset.square;
+  clearBoardDragStyles();state.ignoreNextBoardClick=true;
+  if(to)attemptBoardMove(d.from,to);else{state.selectedSquare=null;renderPosition();}
+  window.setTimeout(()=>{state.ignoreNextBoardClick=false;},150);
+}
+function handleBoardPointerCancel(e){
+  const d=state.pointerDrag;if(!d||e.pointerId!==d.pointerId)return;
+  state.pointerDrag=null;if(d.ghost)d.ghost.style.display='none';clearBoardDragStyles();
+  state.selectedSquare=null;renderPosition();
+}
 function handleBoardSquareClick(e){if(state.ignoreNextBoardClick){state.ignoreNextBoardClick=false;e.preventDefault();return;}if(!boardCanAcceptMove())return;const sq=e.target.closest('[data-square]');if(!sq)return;const square=sq.dataset.square,g=gameAtPly();if(g.isGameOver()){showToast(g.isCheckmate()?'Партія завершена матом. Почни нову гру.':'Партія завершена внічию. Почни нову гру.');return;}if(state.selectedSquare){if(square===state.selectedSquare){state.selectedSquare=null;renderPosition();return;}if(attemptBoardMove(state.selectedSquare,square))return;}const p=g.get(square);state.selectedSquare=p&&p.color===g.turn()?square:null;renderPosition();}
 
+
+function restoreOriginalPgn(){
+  const original=state.reviewOriginal;if(!original)return;
+  state.moves=original.moves.slice();state.fens=original.fens.slice();state.startFen=original.startFen;
+  state.headers={...original.headers};state.currentPly=original.currentPly;
+  state.analysis=original.analysis.slice();state.evaluations=original.evaluations.slice();state.analyzed=original.analyzed;
+  const restoredGame=new Chess();restoredGame.load(original.gameFen);state.game=restoredGame;
+  state.playMode=false;state.reviewOriginal=null;state.selectedSquare=null;state.pendingPromotion=null;state.hintLevel=0;
+  dom.restorePgnBtn.classList.add('hidden');dom.playControls.classList.add('hidden');
+  dom.whiteName.textContent=safeHeader('White','Білі');dom.blackName.textContent=safeHeader('Black','Чорні');
+  dom.whiteRating.textContent=state.headers.WhiteElo? `${state.headers.WhiteElo} рейтингу`:'Гравець 1';
+  dom.blackRating.textContent=state.headers.BlackElo? `${state.headers.BlackElo} рейтингу`:'Гравець 2';
+  dom.eventName.textContent=safeHeader('Event','Шахова партія');
+  dom.gameDate.textContent=[state.headers.Date,state.headers.Site].filter(v=>v&&v!=='????.??.??').join(' · ')||'PGN імпортовано';
+  dom.boardHint.textContent='Перегляд партії: ← → або кнопки під дошкою';
+  dom.movesFooterText.textContent=`${state.moves.length} півходів · ${state.headers.Result||'*'}`;
+  renderPosition();drawChart();syncEngineGates();
+  showToast('Повернув оригінальну партію PGN.');
+}
 
 function commitLocalMove(from, to, promotion = undefined, fromEngine = false) {
   if (state.trainingPuzzle && !fromEngine) {
@@ -1347,11 +1543,18 @@ function commitLocalMove(from, to, promotion = undefined, fromEngine = false) {
     return;
   }
 
+  if(!state.playMode && state.moves.length && !state.reviewOriginal){
+    state.reviewOriginal={
+      headers:{...state.headers},moves:state.moves.slice(),fens:state.fens.slice(),
+      startFen:state.startFen,currentPly:state.currentPly,analysis:state.analysis.slice(),
+      evaluations:state.evaluations.slice(),analyzed:state.analyzed,gameFen:state.game.fen()
+    };
+  }
   state.moves = [...state.moves.slice(0, state.currentPly), move];
   state.fens = [state.startFen || DEFAULT_FEN, ...state.moves.map((item) => item.after)];
   state.currentPly = state.moves.length;
   state.game = game;
-  state.headers = {};
+  if(!state.reviewOriginal) state.headers = {};
   state.selectedSquare = null;
   state.pendingPromotion = null;
   state.hintLevel = 0;
@@ -1359,6 +1562,7 @@ function commitLocalMove(from, to, promotion = undefined, fromEngine = false) {
   state.evaluations = [];
   state.analyzed = false;
   state.playMode = true;
+  dom.restorePgnBtn.classList.toggle('hidden', !state.reviewOriginal);
   dom.whiteName.textContent = 'Білі';
   dom.blackName.textContent = 'Чорні';
   dom.eventName.textContent = 'Локальна партія · двоє гравців';
@@ -1458,7 +1662,7 @@ function exportLocalPgn() {
   }
   const result = game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0')
     : game.isDraw() ? '1/2-1/2' : '*';
-  game.setHeader('Result', headers.Result || result);
+  game.setHeader('Result', state.reviewOriginal ? result : (headers.Result || result));
   const pgn = game.pgn({ maxWidth: 80, newline: '\n' });
   const blob = new Blob([pgn], { type: 'application/x-chess-pgn;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -2231,6 +2435,198 @@ function drawChart() {
   ctx.fillText(`${Math.max(0, values.length - 1)} ходів`, width - 62, height - 5);
 }
 
+function setAppMode(mode){
+  const duel=mode==='duel';
+  if(!duel && duelState.running){
+    duelState.running=false;
+    if(state.activeSearch)state.engine?.postMessage('stop');
+  }
+  document.querySelector('.welcome-row')?.classList.toggle('hidden',duel);
+  document.getElementById('gameMeta')?.classList.toggle('hidden',duel);
+  document.querySelector('.workspace')?.classList.toggle('hidden',duel);
+  document.getElementById('bottomGrid')?.classList.toggle('hidden',duel);
+  document.getElementById('trainingCard')?.classList.toggle('hidden',duel);
+  dom.duelPanel.classList.toggle('hidden',!duel);
+  dom.analysisModeBtn.classList.toggle('is-active',!duel);
+  dom.duelModeBtn.classList.toggle('is-active',duel);
+  if(duel)renderDuelView();
+}
+
+function renderDuelBoard(fen,lastMove=null){
+  const game=new Chess();try{game.load(fen);}catch{game.load(DEFAULT_FEN);}
+  const rows=game.board(),html=[];
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+    const piece=rows[r][f],name=`${'abcdefgh'[f]}${8-r}`,light=(r+f)%2===0;
+    const classes=['square',light?'light':'dark'];
+    if(lastMove?.from===name)classes.push('last-from');
+    if(lastMove?.to===name)classes.push('last-to');
+    const pieceHtml=piece?`<span class="piece ${piece.color==='w'?'white-piece':'black-piece'}">${PIECES[`${piece.color}${piece.type}`]}</span>`:'';
+    const rankHtml=f===0?`<span class="coord coord-rank">${8-r}</span>`:'';
+    const fileHtml=r===7?`<span class="coord coord-file">${'abcdefgh'[f]}</span>`:'';
+    html.push(`<button type="button" class="${classes.join(' ')}" disabled aria-label="${name}">${rankHtml}${pieceHtml}${fileHtml}</button>`);
+  }
+  duelDom.board.innerHTML=html.join('');
+}
+
+function renderDuelMoves(){
+  if(!duelState.moves.length){
+    duelDom.list.innerHTML='<div class="empty-moves"><div class="empty-icon">♞</div><strong>Партія ще не почалася</strong><span>Stockfish буде ходити за білих і чорних автоматично.</span></div>';
+  }else{
+    const rows=[];
+    for(let i=0;i<duelState.moves.length;i+=2){
+      const w=duelState.moves[i],b=duelState.moves[i+1];
+      rows.push(`<div class="duel-move-row"><span class="move-number">${Math.floor(i/2)+1}.</span><button type="button" class="duel-move ${duelState.currentPly===i+1?'active':''}" data-duel-ply="${i+1}">${escapeHtml(w.san)}</button>${b?`<button type="button" class="duel-move ${duelState.currentPly===i+2?'active':''}" data-duel-ply="${i+2}">${escapeHtml(b.san)}</button>`:'<span></span>'}</div>`);
+    }
+    duelDom.list.innerHTML=rows.join('');
+  }
+  duelDom.list.querySelectorAll('[data-duel-ply]').forEach(button=>button.addEventListener('click',()=>{
+    duelState.currentPly=Number(button.dataset.duelPly);renderDuelView();
+  }));
+  duelDom.movesBadge.textContent=String(duelState.moves.length);
+}
+
+function renderDuelView(){
+  const ply=Math.max(0,Math.min(duelState.currentPly,duelState.moves.length));
+  duelState.currentPly=ply;
+  const fen=duelState.fens[ply]||DEFAULT_FEN;
+  renderDuelBoard(fen,ply?duelState.moves[ply-1]:null);
+  const game=new Chess();game.load(fen);
+  const status=game.isGameOver()
+    ?(game.isCheckmate()?'Мат! Партія завершена.':game.isDraw()?'Нічия.':'Партія завершена.')
+    :(duelState.running?'Stockfish грає…':duelState.busy?'Завершую поточний хід…':duelState.done?'Партію завершено.':duelState.moves.length?'Пауза — можна продовжити.':'Готовий до запуску');
+  duelDom.status.textContent=status;
+  duelDom.counter.textContent=`${duelState.moves.length} ходів · ${duelState.done?'готово':duelState.running?'у процесі':'перегляд'}`;
+  duelDom.plyLabel.textContent=`${ply} / ${duelState.moves.length}`;
+  duelDom.toStart.disabled=ply===0;duelDom.prev.disabled=ply===0;
+  duelDom.next.disabled=ply>=duelState.moves.length;duelDom.toEnd.disabled=ply>=duelState.moves.length;
+  duelDom.export.disabled=!duelState.moves.length;
+  duelDom.analyze.disabled=!duelState.moves.length||duelState.busy;
+  duelDom.generate.disabled=duelState.busy;
+  duelDom.pause.disabled=!duelState.busy&&!duelState.moves.length;
+  duelDom.pause.textContent=duelState.busy&&duelState.running?'Пауза':duelState.moves.length&&!duelState.done?'Продовжити':'Пауза';
+  renderDuelMoves();
+  if(!ply){
+    duelDom.explanationTitle.textContent='Початкова позиція';
+    duelDom.explanationText.textContent='Stockfish оцінить позицію та почне по черзі грати білими й чорними.';
+    duelDom.eval.textContent='—';duelDom.pv.textContent='—';
+  }else{
+    const info=duelState.details[ply-1];
+    duelDom.explanationTitle.textContent=info?.title||`Хід ${ply}`;
+    duelDom.explanationText.textContent=info?.explanation||'Немає додаткового пояснення для цього ходу.';
+    duelDom.eval.textContent=info?.evaluation||'—';
+    duelDom.pv.textContent=info?.pv||'—';
+  }
+}
+
+function explainDuelMove(fen,search,move,side){
+  const uci=search.bestmove,info=getBestMoveInfo(fen,uci);
+  const effect=moveEffectText(info);
+  const pv=uciToSanForLine(fen,search.pv||[]);
+  const cp=evalToCp(search.score),mate=search.score?.type==='mate'?mateToWhite(search.score.value,fen):null;
+  const evaluation=formatEval(cpToWhite(cp,fen),mate);
+  let reason=effect? `Ідея: ${effect}.`:'Рушій обрав цей хід як найсильніший за своїм розрахунком у цій позиції.';
+  if(info?.givesMate)reason='Це форсований мат.';
+  else if(info?.captured)reason+= ' Взяття підтверджене розрахованою лінією.';
+  else if(info?.givesCheck)reason+=' Шах змушує суперника відповісти на загрозу королю.';
+  if(!effect&&!info?.givesCheck&&!info?.givesMate&&!info?.captured)reason+=' Тут важлива не одна миттєва тактика, а оцінка всієї позиції.';
+  const detail=`Stockfish за ${side==='w'?'білих':'чорних'} зіграв ${move.san}. ${reason} Глибина пошуку: ${search.depth||'—'}.`;
+  return {title:`${side==='w'?'Білі':'Чорні'} · ${move.san}`,explanation:detail,evaluation,pv:pv||move.san};
+}
+
+function buildDuelPgn(){
+  const game=new Chess();game.load(DEFAULT_FEN);
+  for(const move of duelState.moves)game.move({from:move.from,to:move.to,promotion:move.promotion});
+  game.setHeader('Event','Stockfish Self-Play');
+  game.setHeader('Site','Chess Inspector');
+  game.setHeader('White','Stockfish');
+  game.setHeader('Black','Stockfish');
+  game.setHeader('Result',game.isCheckmate()?(game.turn()==='w'?'0-1':'1-0'):game.isDraw()?'1/2-1/2':'*');
+  return game.pgn({maxWidth:80,newline:'\\n'});
+}
+
+function downloadDuelPgn(){
+  if(!duelState.moves.length)return;
+  const blob=new Blob([buildDuelPgn()],{type:'application/x-chess-pgn;charset=utf-8'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='stockfish-self-play.pgn';document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast('Партію Stockfish збережено у PGN.');
+}
+
+async function runDuelLoop(){
+  if(duelState.busy)return;
+  if(state.analyzing||state.aiThinking||state.activeSearch){
+    showToast('Спочатку заверши поточний аналіз або хід Stockfish.');return;
+  }
+  const runId=duelState.runId;
+  duelState.busy=true;duelState.running=true;renderDuelView();
+  try{
+    await ensureEngine();
+    while(duelState.running&&duelState.runId===runId&&duelState.moves.length<160){
+      const fen=duelState.fens[duelState.moves.length]||DEFAULT_FEN;
+      const position=new Chess();position.load(fen);
+      if(position.isGameOver()){duelState.done=true;break;}
+      const side=position.turn();
+      const depth=Number((side==='w'?duelDom.whiteDepth:duelDom.blackDepth).value)||8;
+      const search=await engineSearch(fen,depth);
+      if(!duelState.running||duelState.runId!==runId)break;
+      const uci=search.bestmove;
+      if(!uci||uci==='(none)'||uci==='0000'){duelState.done=true;break;}
+      const move=position.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:undefined});
+      if(!move)throw new Error(`Stockfish повернув некоректний хід: ${uci}`);
+      duelState.moves.push(move);duelState.fens.push(move.after);
+      duelState.details.push(explainDuelMove(fen,search,move,side));
+      duelState.currentPly=duelState.moves.length;
+      if(position.isGameOver())duelState.done=true;
+      if(duelState.moves.length>=160)duelState.done=true;
+      renderDuelView();
+      if(duelState.done)break;
+      const delay=Number(duelDom.delay.value)||700;
+      if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+    }
+    if(duelState.moves.length>=160)duelDom.status.textContent='Досягнуто ліміту 160 півходів. Можна переглядати партію.';
+    else if(duelState.done)duelDom.status.textContent='Партію завершено. Можна переглядати ходи або відкрити аналіз.';
+  }catch(error){
+    console.error('Stockfish self-play:',error);
+    showToast(error.message||'Не вдалося згенерувати партію Stockfish.',5000);
+    duelDom.status.textContent=error.message||'Помилка Stockfish';
+  }finally{
+    if(duelState.runId===runId){
+      duelState.busy=false;duelState.running=false;renderDuelView();
+    }
+  }
+}
+
+function generateDuelGame(){
+  if(duelState.busy){showToast('Спочатку постав автогру на паузу.');return;}
+  if(state.analyzing||state.aiThinking||state.activeSearch){showToast('Спочатку заверши поточний аналіз.');return;}
+  duelState.runId++;duelState.moves=[];duelState.fens=[DEFAULT_FEN];duelState.details=[];
+  duelState.currentPly=0;duelState.done=false;duelState.running=true;
+  renderDuelView();runDuelLoop();
+}
+
+function toggleDuelPause(){
+  if(duelState.busy){
+    duelState.running=false;
+    if(state.activeSearch)state.engine?.postMessage('stop');
+    duelDom.pause.textContent='Продовжити';duelDom.status.textContent='Пауза…';
+    return;
+  }
+  if(!duelState.moves.length||duelState.done)return;
+  runDuelLoop();
+}
+
+function openDuelInAnalysis(){
+  if(!duelState.moves.length)return;
+  if(duelState.busy){showToast('Спочатку постав автогру на паузу.');return;}
+  const pgn=buildDuelPgn();setAppMode('analysis');importPgn(pgn);runAnalysis();
+}
+
+function goDuelToPly(ply){
+  duelState.currentPly=Math.max(0,Math.min(duelState.moves.length,ply));
+  renderDuelView();
+}
+
 // Events
 
 dom.openPgnBtn.addEventListener('click', () => dom.fileInput.click());
@@ -2272,6 +2668,19 @@ dom.board.addEventListener('dragend',handleBoardDragEnd);
 dom.board.addEventListener('pointerdown',handleBoardPointerDown);
 document.addEventListener('pointermove',handleBoardPointerMove,{passive:false});
 document.addEventListener('pointerup',handleBoardPointerUp);
+document.addEventListener('pointercancel',handleBoardPointerCancel);
+dom.restorePgnBtn.addEventListener('click',restoreOriginalPgn);
+dom.analysisModeBtn.addEventListener('click',()=>setAppMode('analysis'));
+dom.duelModeBtn.addEventListener('click',()=>setAppMode('duel'));
+duelDom.back.addEventListener('click',()=>setAppMode('analysis'));
+duelDom.generate.addEventListener('click',generateDuelGame);
+duelDom.pause.addEventListener('click',toggleDuelPause);
+duelDom.export.addEventListener('click',downloadDuelPgn);
+duelDom.analyze.addEventListener('click',openDuelInAnalysis);
+duelDom.toStart.addEventListener('click',()=>goDuelToPly(0));
+duelDom.prev.addEventListener('click',()=>goDuelToPly(duelState.currentPly-1));
+duelDom.next.addEventListener('click',()=>goDuelToPly(duelState.currentPly+1));
+duelDom.toEnd.addEventListener('click',()=>goDuelToPly(duelState.moves.length));
 dom.showBestMoves.addEventListener('change',()=>{state.showBestMoves=dom.showBestMoves.checked;renderPosition();});
 dom.undoMoveBtn.addEventListener('click', () => {
   if (state.opponent === 'engine') {
@@ -2366,6 +2775,8 @@ document.addEventListener('drop', async (event) => {
 dom.clearGameBtn.disabled = false;
 dom.clearGameBtn.textContent = 'Нова гра';
 dom.exportPgnBtn.disabled = true;
+dom.restorePgnBtn.classList.add('hidden');
+setAppMode('analysis');
 renderBoard(DEFAULT_FEN, null);
 renderMoveList();
 updateNavigation();
