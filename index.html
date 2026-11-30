@@ -640,6 +640,12 @@ body{background:#302e2b}
  .duel-note{font-size:7px}
 }
 
+
+/* Mode switch must also hide the main panels on narrow screens. */
+@media(max-width:760px){
+ .workspace.hidden,.bottom-grid.hidden,.training-card.hidden{display:none!important}
+}
+
 </style>
 </head>
 <body>
