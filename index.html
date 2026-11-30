@@ -2646,7 +2646,22 @@ function chooseDuelMove(search,level,isFirst){
     const alternatives=all.filter(item=>(item.pv?.[0]||item.bestmove)!==duelState.lastFirstMove);
     if(alternatives.length)pool=alternatives;
   }
-  if(!pool.length)return search.bestmove;
+  if(!pool.length){
+    let fallback=search.bestmove;
+    if(isFirst&&duelState.lastFirstMove&&fallback===duelState.lastFirstMove){
+      const opening=new Chess();
+      const alternatives=opening.moves({verbose:true}).filter(move=>{
+        const uci=`${move.from}${move.to}${move.promotion||''}`;
+        return uci!==duelState.lastFirstMove;
+      });
+      if(alternatives.length){
+        const randomMove=alternatives[Math.floor(Math.random()*alternatives.length)];
+        fallback=`${randomMove.from}${randomMove.to}${randomMove.promotion||''}`;
+      }
+    }
+    if(isFirst)duelState.lastFirstMove=fallback;
+    return fallback;
+  }
   const strength=Math.max(1,Math.min(20,Number(level)||15));
   // Lower levels sample lower-ranked MultiPV lines more often. The Stockfish
   // Skill Level UCI option is also set before every search.
