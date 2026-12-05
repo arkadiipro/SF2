@@ -663,6 +663,59 @@ body{background:#302e2b}
  .duel-level-control{min-width:0}
 }
 
+
+/* Desktop controls, original piece set and visual move feedback */
+.desktop-toolsbar{display:flex;align-items:center;gap:12px;margin:8px 0 16px;padding:10px 12px;border:1px solid rgba(151,177,210,.14);border-radius:13px;background:linear-gradient(110deg,rgba(25,39,57,.96),rgba(17,27,42,.96));box-shadow:0 8px 26px rgba(0,0,0,.12)}
+.desktop-engine-card{min-width:230px;display:flex;align-items:center;gap:10px;padding:4px 8px}
+.desktop-engine-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#8491a4;box-shadow:0 0 0 4px rgba(132,145,164,.12)}
+.desktop-engine-card.ready .desktop-engine-indicator{background:#4fd1a0;box-shadow:0 0 0 4px rgba(79,209,160,.14)}
+.desktop-engine-card.loading .desktop-engine-indicator{background:#e6bd62;box-shadow:0 0 0 4px rgba(230,189,98,.13);animation:engineBlink 1.2s ease-in-out infinite}
+.desktop-engine-card.error .desktop-engine-indicator{background:#ee727b;box-shadow:0 0 0 4px rgba(238,114,123,.14)}
+.desktop-engine-copy{display:grid;gap:3px;min-width:0;flex:1}
+.desktop-engine-copy small{font-size:8px;letter-spacing:1.2px;color:#8e9fb3;font-weight:900}
+.desktop-engine-copy strong{font-size:10px;color:#e8f0f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desktop-tool-button{height:35px;padding:0 12px;border:1px solid rgba(170,192,218,.16);border-radius:8px;background:#202f43;color:#d6e1ee;font:800 10px Nunito,system-ui,sans-serif;white-space:nowrap;transition:background .16s,border-color .16s,transform .16s}
+.desktop-tool-button:hover{background:#2a405a;border-color:rgba(130,181,243,.42);transform:translateY(-1px)}
+.desktop-tool-button:disabled{opacity:.55;cursor:wait;transform:none}
+.desktop-depth-control{display:flex;align-items:center;gap:8px;padding:0 12px;border-left:1px solid var(--line);border-right:1px solid var(--line);margin-left:auto}
+.desktop-depth-control label{font-size:9px;color:#91a4ba;font-weight:900}
+.desktop-depth-control select{height:35px;min-width:142px;padding:0 9px;border:1px solid rgba(170,192,218,.16);border-radius:8px;background:#101a29;color:#e6edf7;font:800 10px Nunito,system-ui,sans-serif}
+.desktop-import-actions{display:flex;align-items:center;gap:7px}
+.desktop-import-primary{background:linear-gradient(135deg,#315f8b,#24476e);border-color:rgba(112,176,239,.3);color:#eef7ff}
+@keyframes engineBlink{50%{opacity:.45;transform:scale(.85)}}
+.workspace{gap:13px}
+.workspace>.board-column{padding:12px;border:1px solid rgba(155,180,210,.11);border-radius:14px;background:linear-gradient(155deg,rgba(22,33,49,.94),rgba(14,22,35,.96))}
+.moves-panel,.analysis-panel{border:1px solid rgba(155,180,210,.12);border-radius:14px;background:linear-gradient(160deg,#182438,#121c2d);box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.panel-heading{padding:15px 16px 10px}
+.moves-list{background:#0e1827;border-radius:0 0 12px 12px}
+.move-row{border-radius:6px}
+.move-cell.active{background:rgba(80,137,203,.25);box-shadow:inset 3px 0 #75b5f8;color:#f4f8ff}
+.analysis-content{padding:0 15px 14px}
+.analysis-settings{background:rgba(8,15,25,.3);border-top-color:rgba(155,180,210,.12);padding:13px 15px 15px}
+.setting-row select,.coach-controls select{background:#101b2b;border-color:rgba(155,180,210,.17);color:#e5edf8}
+.chessboard{border:7px solid #172538;border-radius:10px;background:#172538;box-shadow:0 16px 38px rgba(0,0,0,.28)}
+.square.light{background:#e8e4d8}
+.square.dark{background:#7894a7}
+.square.last-from,.square.last-to{background:#b9c879}
+.square.selected::before{background:rgba(86,157,235,.28);box-shadow:inset 0 0 0 3px rgba(102,176,249,.95)}
+.piece-art{position:relative;z-index:1;width:82%;height:82%;overflow:visible;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.3));user-select:none;pointer-events:none}
+.piece-art.white-piece{filter:drop-shadow(0 2px 1px rgba(26,40,53,.36))}
+.piece-art.black-piece{filter:drop-shadow(0 2px 1px rgba(246,249,251,.12))}
+.piece-arrival{animation:pieceArrival .2s cubic-bezier(.2,.72,.23,1.2) both}
+.square.last-to::after{content:"";position:absolute;inset:12%;border:2px solid rgba(248,255,224,.45);border-radius:50%;animation:moveRipple .5s ease-out both;pointer-events:none}
+.square.in-check{z-index:3}
+.square.in-check::before{background:rgba(230,62,75,.28);box-shadow:inset 0 0 0 3px rgba(244,86,95,.9);animation:checkPulse .72s ease-in-out infinite}
+.square.in-check .piece-art{animation:kingWarning .38s ease-in-out infinite alternate}
+@keyframes pieceArrival{from{transform:translateY(-7px) scale(1.1);opacity:.72}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes moveRipple{from{transform:scale(.45);opacity:.8}to{transform:scale(1.18);opacity:0}}
+@keyframes checkPulse{50%{background:rgba(230,62,75,.42);box-shadow:inset 0 0 0 4px rgba(255,104,110,1)}}
+@keyframes kingWarning{to{transform:translateX(1.5px) rotate(1deg)}}
+.engine-arrow-line{stroke-width:10;opacity:.9;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.engine-variation{grid-template-columns:22px minmax(0,1fr) auto;background:rgba(8,17,29,.68);border-color:rgba(144,174,210,.12)}
+.engine-variation-rank{background:rgba(100,164,230,.15)}
+@media(min-width:761px) and (max-width:1120px){.desktop-toolsbar{flex-wrap:wrap}.desktop-engine-card{min-width:210px}.desktop-depth-control{margin-left:auto}.desktop-import-actions{width:100%;justify-content:flex-end}}
+@media(max-width:760px){.desktop-toolsbar{display:none}.workspace>.board-column{padding:7px;border-radius:8px}.chessboard{border-width:4px;border-radius:5px}.piece-art{width:88%;height:88%}.moves-panel,.analysis-panel{border-radius:8px}}
+
 </style>
 </head>
 <body>
@@ -686,6 +739,11 @@ body{background:#302e2b}
         <button class="mode-tab is-active" id="analysisModeBtn" type="button">Аналіз партії</button>
         <button class="mode-tab" id="duelModeBtn" type="button">♟ Stockfish vs Stockfish</button>
         <div class="engine-board-tools" id="engineBoardTools"><label class="engine-lines-toggle"><input id="showBestMoves" type="checkbox" checked><span>Показувати найкращі ходи</span></label><span class="engine-lines-status" id="engineLinesStatus">Стрілки з’являться після аналізу</span></div></nav>
+      <section class="desktop-toolsbar" id="desktopToolsbar" aria-label="Інструменти аналізу">
+        <div class="desktop-engine-card" id="desktopEngineCard"><span class="desktop-engine-indicator" id="desktopEngineDot"></span><div class="desktop-engine-copy"><small>ЛОКАЛЬНИЙ РУШІЙ</small><strong id="desktopEngineStatus">Stockfish: завантаження…</strong></div><button class="desktop-tool-button" id="retryEngineBtn" type="button">Перезапустити</button></div>
+        <div class="desktop-depth-control"><label for="desktopDepthSelect">Глибина</label><select id="desktopDepthSelect"><option value="10">10 · швидко</option><option value="12">12 · збалансовано</option><option value="14">14 · точно</option><option value="16" selected>16 · рекомендовано</option><option value="18">18 · глибоко</option><option value="20">20 · дуже глибоко</option><option value="22">22 · максимум</option></select></div>
+        <div class="desktop-import-actions"><button class="desktop-tool-button desktop-import-primary" id="desktopChessImportBtn" type="button">♟ Імпорт Chess.com / Lichess</button><button class="desktop-tool-button" id="desktopPgnImportBtn" type="button">＋ PGN-файл</button></div>
+      </section>
       <section class="welcome-row">
         <div>
           <div class="eyebrow"><span class="eyebrow-line"></span> ШАХОВА АНАЛІТИКА</div>
@@ -804,7 +862,7 @@ body{background:#302e2b}
           </div>
           <div class="analysis-settings">
             <div class="setting-row"><label for="engineVersionSelect">Версія Stockfish</label><select id="engineVersionSelect"><option value="19.0.1">Stockfish 19 · найновіший</option><option value="18.0.8">Stockfish 18</option><option value="17.1.0">Stockfish 17</option></select></div>
-            <div class="setting-row" style="margin-top:9px"><label for="depthSelect">Глибина аналізу</label><select id="depthSelect"><option value="8">8 — швидко</option><option value="10" selected>10 — стандарт</option><option value="12">12 — детальніше</option><option value="15">15 — глибоко</option><option value="18">18 — максимум</option></select></div>
+            <div class="setting-row" style="margin-top:9px"><label for="depthSelect">Глибина аналізу</label><select id="depthSelect"><option value="10">10 — швидко</option><option value="12">12 — збалансовано</option><option value="14">14 — точно</option><option value="16" selected>16 — рекомендовано для ПК</option><option value="18">18 — глибоко</option><option value="20">20 — дуже глибоко</option><option value="22">22 — максимум</option></select></div>
             <div class="setting-note" id="engineLocalNote">Усі версії запускаються локально з твого репозиторію. Для кожної потрібні свої файли .js і .wasm у корені. Першою завантажується тільки вибрана версія.</div>
             <button class="button button-accent button-full" id="reanalyzeBtn" type="button" disabled>Запустити аналіз</button>
           </div>
@@ -937,7 +995,7 @@ const SAMPLE_PGN = `[Event "Opera Game"]
 
 const $ = (id) => document.getElementById(id);
 const dom = {
-  enginePill: $('enginePill'), engineStatus: $('engineStatus'), fileInput: $('fileInput'), openPgnBtn: $('openPgnBtn'),
+  enginePill: $('enginePill'), engineStatus: $('engineStatus'), desktopEngineStatus: $('desktopEngineStatus'), desktopEngineCard: $('desktopEngineCard'), retryEngineBtn: $('retryEngineBtn'), desktopDepthSelect: $('desktopDepthSelect'), desktopChessImportBtn: $('desktopChessImportBtn'), desktopPgnImportBtn: $('desktopPgnImportBtn'), fileInput: $('fileInput'), openPgnBtn: $('openPgnBtn'),
   loadSampleBtn: $('loadSampleBtn'), newGameBtn: $('newGameBtn'), pastePgnBtn: $('pastePgnBtn'), analyzeBtn: $('analyzeBtn'), reanalyzeBtn: $('reanalyzeBtn'),
   pgnModal: $('pgnModal'), pgnTextarea: $('pgnTextarea'), pgnError: $('pgnError'), importPgnBtn: $('importPgnBtn'),
   gameLinkInput: $('gameLinkInput'), chessComUserInput: $('chessComUserInput'), importLinkBtn: $('importLinkBtn'), linkImportHint: $('linkImportHint'),
@@ -1049,8 +1107,11 @@ function showToast(message, duration = 2600) {
 
 function setEngineStatus(message, mode = '') {
   dom.engineStatus.textContent = message;
-  dom.enginePill.classList.remove('ready', 'loading');
-  if (mode) dom.enginePill.classList.add(mode);
+  if(dom.desktopEngineStatus)dom.desktopEngineStatus.textContent=message;
+  dom.enginePill.classList.remove('ready','loading');
+  dom.desktopEngineCard?.classList.remove('ready','loading','error');
+  if(mode){dom.enginePill.classList.add(mode);dom.desktopEngineCard?.classList.add(mode);}
+  else if(/помил|не завантаж|не запущено/i.test(message))dom.desktopEngineCard?.classList.add('error');
 }
 
 function syncEngineGates() {
@@ -1416,8 +1477,32 @@ function getVisibleCandidateLines(){
   if(e?.pv?.length||e?.bestmove)return[{pv:e.pv||[e.bestmove],score:e.score}];
   return (state.liveCandidates.get(fen)||[]).slice(0,3);
 }
-function renderEngineArrowSvg(lines){if(!state.showBestMoves||!lines?.length)return'';const colors=['#27c879','#56a8ff','#f0bd4e'],seen=new Set(),ar=[];lines.slice(0,3).forEach((x,i)=>{const u=x.pv?.[0]||x.bestmove;if(!u||u.length<4||seen.has(u))return;seen.add(u);const a=squareToBoardPoint(u.slice(0,2)),b=squareToBoardPoint(u.slice(2,4));if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),off=(i-1)*13,ox=-dy/len*off,oy=dx/len*off,c=colors[i],x1=a.x+ox,y1=a.y+oy,x2=b.x+ox,y2=b.y+oy;ar.push(`<g><circle cx="${x1}" cy="${y1}" r="25" fill="${c}" opacity=".25"></circle><path class="engine-arrow-line" d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${c}" marker-end="url(#sfhead${i})"></path></g>`);});if(!ar.length)return'';const defs=colors.map((c,i)=>`<marker id="sfhead${i}" markerWidth="26" markerHeight="26" refX="21" refY="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L23,13 L1,25 z" fill="${c}"></path></marker>`).join('');return`<svg class="engine-arrows" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"><defs>${defs}</defs>${ar.join('')}</svg>`;}
-function renderEngineLines(){if(!dom.engineBoardTools||!dom.engineLines)return;const active=state.analyzed||state.analyzing;dom.engineBoardTools.classList.remove('hidden');dom.showBestMoves.checked=state.showBestMoves;const lines=getVisibleCandidateLines(),fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen;dom.engineLinesStatus.textContent=lines.length?`${lines.length} сильні варіанти · хід ${gameAtPly().turn()==='w'?'білих':'чорних'}`:(active?'Stockfish ще рахує цю позицію…':'Очікування ходів рушія');dom.engineLines.classList.toggle('hidden',!state.showBestMoves||!lines.length);if(!lines.length){dom.engineLines.innerHTML='';return;}dom.engineLines.innerHTML=lines.map((x,i)=>{const pv=x.pv||(x.bestmove?[x.bestmove]:[]),san=uciToSanForLine(fen,pv)||'Варіант формується…';let ev='—';if(x.score){const cp=cpToWhite(evalToCp(x.score),fen),mate=x.score.type==='mate'?mateToWhite(x.score.value,fen):null;ev=formatEval(cp,mate);}return`<div class="engine-variation"><span class="engine-variation-rank">${i+1}</span><span class="engine-variation-line">${escapeHtml(san)}</span><span class="engine-variation-eval">${escapeHtml(ev)}</span></div>`;}).join('');}
+function renderEngineArrowSvg(lines){
+ if(!state.showBestMoves||!lines?.length)return'';
+ const colors=['#31c985','#59a8ff','#f0bd58','#b18cff','#52c9d4'],seen=new Set(),ar=[];
+ lines.slice(0,engineLineCount()).forEach((x,i)=>{
+  const u=x.pv?.[0]||x.bestmove;if(!u||u.length<4||seen.has(u))return;seen.add(u);
+  const a=squareToBoardPoint(u.slice(0,2)),b=squareToBoardPoint(u.slice(2,4));if(!a||!b)return;
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),off=(i-(Math.min(lines.length,engineLineCount())-1)/2)*11,ox=-dy/len*off,oy=dx/len*off,c=colors[i%colors.length],x1=a.x+ox,y1=a.y+oy,x2=b.x+ox,y2=b.y+oy;
+  ar.push(`<g><circle cx="${x1}" cy="${y1}" r="21" fill="${c}" opacity=".2"></circle><path class="engine-arrow-line" d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${c}" marker-end="url(#sfhead${i})"></path></g>`);
+ });
+ if(!ar.length)return'';
+ const defs=colors.map((c,i)=>`<marker id="sfhead${i}" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L22,12 L1,23 z" fill="${c}"></path></marker>`).join('');
+ return`<svg class="engine-arrows" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"><defs>${defs}</defs>${ar.join('')}</svg>`;
+}
+function renderEngineLines(){
+ if(!dom.engineBoardTools||!dom.engineLines)return;
+ const active=state.analyzed||state.analyzing;dom.engineBoardTools.classList.remove('hidden');dom.showBestMoves.checked=state.showBestMoves;
+ const lines=getVisibleCandidateLines().slice(0,engineLineCount()),fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen;
+ dom.engineLinesStatus.textContent=lines.length?`${lines.length} кандидатні лінії · хід ${gameAtPly().turn()==='w'?'білих':'чорних'}`:(active?'Stockfish рахує цю позицію…':'Очікування розрахунку');
+ dom.engineLines.classList.toggle('hidden',!state.showBestMoves||!lines.length);
+ if(!lines.length){dom.engineLines.innerHTML='';return;}
+ dom.engineLines.innerHTML=lines.map((x,i)=>{
+  const pv=x.pv||(x.bestmove?[x.bestmove]:[]),san=uciToSanForLine(fen,pv)||'Варіант формується…';
+  let ev='—';if(x.score){const cp=cpToWhite(evalToCp(x.score),fen),mate=x.score.type==='mate'?mateToWhite(x.score.value,fen):null;ev=formatEval(cp,mate);}
+  return`<div class="engine-variation"><span class="engine-variation-rank">${i+1}</span><span class="engine-variation-line">${escapeHtml(san)}</span><span class="engine-variation-eval">${escapeHtml(ev)}</span></div>`;
+ }).join('');
+}
 async function refreshBestMovesForPosition(){
   if(!state.showBestMoves||state.analyzing||state.aiThinking)return;
   if(!dom.duelPanel.classList.contains('hidden'))return;
@@ -1457,6 +1542,19 @@ async function refreshBestMovesForPosition(){
   }
 }
 
+function pieceArtwork(piece,animate=false){
+ if(!piece)return'';
+ const white=piece.color==='w',fill=white?'#f7f3e8':'#202d3a',stroke=white?'#536777':'#d4e0e8',detail=white?'#c4d0d2':'#647b8d';
+ const shapes={
+  p:`<circle cx="50" cy="24" r="13"/><path d="M38 40 Q25 55 33 68 L27 81 H73 L67 68 Q75 55 62 40 Z"/><path d="M22 82 H78 L83 91 H17 Z"/>`,
+  n:`<path d="M22 82 H79 L83 91 H17 Z"/><path d="M27 79 Q34 67 34 59 Q24 48 31 35 L43 17 Q50 11 64 18 L76 31 L65 33 L58 27 L51 38 Q65 42 70 58 L73 79 Z"/><path d="M42 39 Q48 44 55 39" fill="none"/><circle cx="59" cy="26" r="3" fill="${detail}" stroke="none"/>`,
+  b:`<path d="M22 82 H78 L83 91 H17 Z"/><path d="M34 78 Q36 63 43 52 Q29 38 38 24 Q44 13 55 17 Q68 22 64 37 Q62 46 55 52 Q65 63 67 78 Z"/><path d="M41 27 L58 48" fill="none" stroke="${detail}" stroke-width="6"/>`,
+  r:`<path d="M19 82 H81 L85 91 H15 Z"/><path d="M27 78 V38 H35 V25 H45 V37 H55 V25 H65 V38 H73 V78 Z"/><path d="M34 50 H66 M34 62 H66" fill="none" stroke="${detail}" stroke-width="5"/>`,
+  q:`<path d="M19 82 H81 L85 91 H15 Z"/><path d="M28 78 L34 43 L43 59 L50 35 L58 59 L67 43 L73 78 Z"/><circle cx="30" cy="30" r="6"/><circle cx="50" cy="22" r="7"/><circle cx="70" cy="30" r="6"/>`,
+  k:`<path d="M19 82 H81 L85 91 H15 Z"/><path d="M31 78 Q32 61 41 52 L41 39 H59 V52 Q68 61 69 78 Z"/><path d="M50 10 V34 M39 22 H61" fill="none" stroke-width="7" stroke-linecap="round"/>`
+ };
+ return`<svg class="piece-art ${white?'white-piece':'black-piece'}${animate?' piece-arrival':''}" viewBox="0 0 100 100" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${shapes[piece.type]}</g><path d="M25 86 H75" fill="none" stroke="${detail}" stroke-width="2.5" opacity=".8"/></svg>`;
+}
 function visualPieceGlyph(fen,uci){try{const c=new Chess();c.load(fen);const p=c.get(uci.slice(0,2));return p?PIECES[`${p.color}${p.type}`]:'♟';}catch{return'♟';}}
 function visualMoveStep(kind,title,fen,uci,detail){if(!uci||uci.length<4)return'';const info=getBestMoveInfo(fen,uci);if(!info)return'';return`<div class="visual-move-step ${kind}"><div><div class="visual-move-step-title">${escapeHtml(title)} <small>${escapeHtml(info.san)}</small></div><div class="visual-move-path"><span class="visual-square-tag">${info.from}</span><span class="visual-path-arrow">→</span><span class="visual-piece">${visualPieceGlyph(fen,uci)}</span><span class="visual-path-arrow">→</span><span class="visual-square-tag">${info.to}</span></div></div><span class="visual-move-desc">${escapeHtml(detail||'')}</span></div>`;}
 function renderVisualExplanation(result){if(!dom.visualSummaryBody||!result)return;const before=state.fens[result.ply]||state.startFen,meta=qualityLabel(result.quality),loss=result.lossCp>0?`−${(result.lossCp/100).toFixed(2)} пішака`:'без втрати оцінки',rows=[];rows.push(visualMoveStep('played',`Твій хід · ${meta.symbol} ${meta.label}`,before,result.playedUci,loss));if(result.bestUci&&result.bestUci!==result.playedUci)rows.push(visualMoveStep('alternative','Краще за Stockfish',before,result.bestUci,'Альтернатива у цій позиції'));const fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen,next=getVisibleCandidateLines()[0],reply=next?.pv?.[0]||next?.bestmove;if(reply){const info=getBestMoveInfo(fen,reply),label=info?.givesMate?'Матова загроза':info?.captured?'Найсильніше взяття':info?.givesCheck?'Шах суперника':'Найкраща відповідь';rows.push(visualMoveStep('reply','Що суперник може зробити зараз',fen,reply,label));}dom.visualSummaryBody.innerHTML=rows.filter(Boolean).join('')||'<span class="visual-empty">Для цього ходу немає додаткових візуальних даних.</span>';}
@@ -1465,16 +1563,17 @@ function renderBoard(fen,lastMove){
   const chess=new Chess();try{chess.load(fen);}catch{chess.load(DEFAULT_FEN);}const game=gameAtPly(),rows=chess.board();
   const ro=state.flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],fo=state.flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
   const lastFrom=lastMove?.from,lastTo=lastMove?.to,selected=state.currentPly>0?state.analysis[state.currentPly-1]:null,grade=selected?qualityLabel(selected.quality):null;
+  const checkedKingSquare=chess.isCheck()?(()=>{const board=chess.board(),turn=chess.turn();for(let r=0;r<8;r++)for(let f=0;f<8;f++)if(board[r][f]?.type==='k'&&board[r][f]?.color===turn)return `${'abcdefgh'[f]}${8-r}`;return null;})():null;
   const hf=state.hintLevel>=1?selected?.bestUci?.slice(0,2):null,ht=state.hintLevel>=2?selected?.bestUci?.slice(2,4):null;
   const canPlay=boardCanAcceptMove(),legal=new Map();
   if(canPlay&&state.selectedSquare&&!game.isGameOver())for(const m of game.moves({square:state.selectedSquare,verbose:true}))legal.set(m.to,Boolean(m.captured));
   const squares=[];
   for(const ri of ro)for(const fi of fo){
     const piece=rows[ri][fi],file='abcdefgh'[fi],rank=8-ri,name=`${file}${rank}`,light=(ri+fi)%2===0,cls=['square',light?'light':'dark'];
-    if(name===lastFrom)cls.push('last-from');if(name===lastTo)cls.push('last-to');if(name===state.selectedSquare)cls.push('selected');
+    if(name===lastFrom)cls.push('last-from');if(name===lastTo)cls.push('last-to');if(name===checkedKingSquare)cls.push('in-check');if(name===state.selectedSquare)cls.push('selected');
     if(legal.has(name))cls.push(legal.get(name)?'legal-capture':'legal-target');if(name===hf)cls.push('hint-from');if(name===ht)cls.push('hint-to');
     const symbol=piece?PIECES[`${piece.color}${piece.type}`]:'',rankHtml=(state.flipped?fi===7:fi===0)?`<span class="coord coord-rank">${rank}</span>`:'',fileHtml=(state.flipped?ri===0:ri===7)?`<span class="coord coord-file">${file}</span>`:'';
-    const pieceHtml=piece?`<span class="piece ${piece.color==='w'?'white-piece':'black-piece'}">${symbol}</span>`:'',gradeHtml=name===lastTo&&grade?`<span class="piece-grade-badge grade-${grade.className}" title="${escapeHtml(grade.label)}">${grade.symbol}</span>`:'';
+    const pieceHtml=piece?pieceArtwork(piece,name===lastTo):'',gradeHtml=name===lastTo&&grade?`<span class="piece-grade-badge grade-${grade.className}" title="${escapeHtml(grade.label)}">${grade.symbol}</span>`:'';
     const disabled=canPlay?'':'disabled';
     squares.push(`<button type="button" class="${cls.join(' ')}" data-square="${name}" aria-label="${name}${piece?` ${piece.color==='w'?'біла':'чорна'} фігура`:''}" ${disabled}>${rankHtml}${pieceHtml}${gradeHtml}${fileHtml}</button>`);
   }
@@ -1797,9 +1896,10 @@ function formatEval(cp, mate = null) {
   return `${sign}${pawns.toFixed(2)}`;
 }
 
+function engineLineCount(){return window.innerWidth>760?5:3;}
 function parseInfo(line){
  const d=line.match(/\bdepth (\d+)/),m=line.match(/\bmultipv (\d+)/),s=line.match(/\bscore (cp|mate) (-?\d+)/),p=line.match(/\bpv (.+)$/);
- return {depth:d?Number(d[1]):0,multipv:m?Number(m[1]):1,score:s?{type:s[1],value:Number(s[2])}:null,pv:p?p[1].trim().split(/\s+/):[]};
+ return {depth:d?Number(d[1]):0,multipv:m?Number(m[1]):1,score:s?{type:s[1],value:Number(s[2])}:null,pv:p?p[1].trim().split(/\s+/):[],bound:/\b(?:lowerbound|upperbound)\b/.test(line)};
 }
 
 
@@ -1910,8 +2010,8 @@ function ensureEngine() {
       }
       if (line.includes('uciok') && !uciOk) {
         uciOk = true;
-        worker.postMessage('setoption name Hash value 32');
-        worker.postMessage('setoption name MultiPV value 3');
+        worker.postMessage(`setoption name Hash value ${window.innerWidth>760?64:32}`);
+        worker.postMessage(`setoption name MultiPV value ${engineLineCount()}`);
         worker.postMessage('isready');
       }
       if (line.includes('readyok') && uciOk && !readyOk) {
@@ -1931,12 +2031,12 @@ function ensureEngine() {
       }
       if (line.startsWith('info ') && state.activeSearch) {
         const info=parseInfo(line),job=state.activeSearch;
-        if(info.score&&info.pv.length){const old=job.lines.get(info.multipv);if(!old||info.depth>=old.depth)job.lines.set(info.multipv,info);if(info.multipv===1||!job.lastInfo)job.lastInfo=info;}
+        if(info.score&&info.pv.length&&!info.bound){const old=job.lines.get(info.multipv);if(!old||info.depth>=old.depth)job.lines.set(info.multipv,info);if(info.multipv===1&&(!job.lastInfo||info.depth>=job.lastInfo.depth))job.lastInfo=info;}
         if(info.depth&&job.onInfo)job.onInfo(info);
       }
       if (line.startsWith('bestmove ') && state.activeSearch) {
         const job=state.activeSearch;state.activeSearch=null;
-        const candidates=[...job.lines.values()].sort((a,b)=>a.multipv-b.multipv).slice(0,3);
+        const candidates=[...job.lines.values()].sort((a,b)=>a.multipv-b.multipv).slice(0,engineLineCount());
         if(!candidates.length&&job.lastInfo)candidates.push(job.lastInfo);
         job.resolve({bestmove:line.split(/\s+/)[1],score:job.lastInfo?.score||{type:'cp',value:0},depth:job.lastInfo?.depth||0,pv:job.lastInfo?.pv||[],candidates});
       }
@@ -1962,7 +2062,7 @@ function engineSearch(fen,depth,onInfo=null){
   if(!state.engine||!state.engineReady){reject(new Error('Stockfish ще не готовий.'));return;}
   if(state.activeSearch){reject(new Error('Попередній пошук ще виконується.'));return;}
   state.activeSearch={resolve,reject,lastInfo:null,lines:new Map(),onInfo};
-  state.engine.postMessage('setoption name MultiPV value 3');
+  state.engine.postMessage(`setoption name MultiPV value ${engineLineCount()}`);
   state.engine.postMessage(`position fen ${fen}`);
   state.engine.postMessage(`go depth ${depth}`);
  });
@@ -2127,8 +2227,15 @@ function isBrilliantSacrifice(fen,uci,pv,afterMoverCp){
  try{const c=new Chess();c.load(fen);const p=c.get(uci.slice(0,2));if(!p||!['n','b','r','q'].includes(p.type))return false;const to=uci.slice(2,4);c.move({from:uci.slice(0,2),to,promotion:uci.length>4?uci[4]:undefined});const canTake=c.moves({verbose:true}).some(m=>m.to===to&&m.captured);return canTake&&!(pv[1]&&pv[1].slice(2,4)===to);}catch{return false;}
 }
 function classifyMove(loss,isBest,flags={}){
- if(flags.missedWin&&!isBest)return'miss';if(isBest&&flags.brilliant)return'brilliant';if(isBest&&flags.great)return'great';if(isBest)return'best';
- if(loss<=10)return'excellent';if(loss<=30)return'good';if(loss<=80)return'inaccuracy';if(loss<=180)return'mistake';return'blunder';
+ if(flags.missedWin&&!isBest)return'miss';
+ if(isBest&&flags.brilliant)return'brilliant';
+ if(isBest&&flags.great)return'great';
+ if(isBest)return'best';
+ if(loss<=10)return'excellent';
+ if(loss<=25)return'good';
+ if(loss<=50)return'inaccuracy';
+ if(loss<=100)return'mistake';
+ return'blunder';
 }
 
 
@@ -2557,12 +2664,14 @@ function setAppMode(mode){
 function renderDuelBoard(fen,lastMove=null){
   const game=new Chess();try{game.load(fen);}catch{game.load(DEFAULT_FEN);}
   const rows=game.board(),html=[];
+  const checkedKingSquare=game.isCheck()?(()=>{const board=game.board(),turn=game.turn();for(let r=0;r<8;r++)for(let f=0;f<8;f++)if(board[r][f]?.type==='k'&&board[r][f]?.color===turn)return `${'abcdefgh'[f]}${8-r}`;return null;})():null;
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){
     const piece=rows[r][f],name=`${'abcdefgh'[f]}${8-r}`,light=(r+f)%2===0;
     const classes=['square',light?'light':'dark'];
     if(lastMove?.from===name)classes.push('last-from');
     if(lastMove?.to===name)classes.push('last-to');
-    const pieceHtml=piece?`<span class="piece ${piece.color==='w'?'white-piece':'black-piece'}">${PIECES[`${piece.color}${piece.type}`]}</span>`:'';
+    if(name===checkedKingSquare)classes.push('in-check');
+    const pieceHtml=piece?pieceArtwork(piece,name===lastMove?.to):'';
     const rankHtml=f===0?`<span class="coord coord-rank">${8-r}</span>`:'';
     const fileHtml=r===7?`<span class="coord coord-file">${'abcdefgh'[f]}</span>`:'';
     html.push(`<button type="button" class="${classes.join(' ')}" disabled aria-label="${name}">${rankHtml}${pieceHtml}${fileHtml}</button>`);
@@ -2792,6 +2901,21 @@ function goDuelToPly(ply){
 // Events
 
 dom.openPgnBtn.addEventListener('click', () => dom.fileInput.click());
+dom.desktopPgnImportBtn?.addEventListener('click',()=>dom.fileInput.click());
+dom.desktopChessImportBtn?.addEventListener('click',()=>{openPgnModal();dom.gameLinkInput.focus();});
+dom.desktopDepthSelect?.addEventListener('change',()=>{dom.depthSelect.value=dom.desktopDepthSelect.value;});
+dom.depthSelect.addEventListener('change',()=>{if(dom.desktopDepthSelect)dom.desktopDepthSelect.value=dom.depthSelect.value;});
+dom.retryEngineBtn?.addEventListener('click',async()=>{
+ if(state.analyzing||state.aiThinking||state.activeSearch){showToast('Спочатку заверши поточний аналіз або хід.');return;}
+ dom.retryEngineBtn.disabled=true;dom.retryEngineBtn.textContent='Запуск…';
+ try{
+  state.engine?.terminate();state.engine=null;state.engineReady=false;state.engineReadyPromise=null;state.engineCancel=null;state.activeSearch=null;
+  setEngineStatus('Перезапуск Stockfish…','loading');syncEngineGates();
+  await ensureEngine();showToast('Stockfish готовий до аналізу.');
+  if(state.showBestMoves)void refreshBestMovesForPosition();
+ }catch(error){showToast(error.message||'Не вдалося запустити Stockfish.',6000);}
+ finally{dom.retryEngineBtn.disabled=false;dom.retryEngineBtn.textContent='Перезапустити';}
+});
 dom.fileInput.addEventListener('change', async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -2877,6 +3001,8 @@ dom.promotionModal.querySelectorAll('[data-promotion]').forEach((button) => {
     if (pending) commitLocalMove(pending.from, pending.to, promotion);
   });
 });
+if(window.innerWidth<=760)dom.depthSelect.value='10';
+if(dom.desktopDepthSelect)dom.desktopDepthSelect.value=dom.depthSelect.value;
 const AVAILABLE_ENGINE_VERSIONS = ['19.0.1', '18.0.8', '17.1.0'];
 const savedEngineVersion = localStorage.getItem('ci-engine-version');
 state.engineVersion = AVAILABLE_ENGINE_VERSIONS.includes(savedEngineVersion) ? savedEngineVersion : '19.0.1';
