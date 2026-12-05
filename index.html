@@ -974,6 +974,95 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
 .move-quality.book{color:#f0d1a1;background:#4b3b2a}
 .move-quality.forced{color:#b9d7ff;background:#263f5d}
 
+
+/* Full-size analysis desk with responsive control sidebar */
+@media(min-width:980px){
+ .app-shell{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:18px;row-gap:8px;align-items:start;max-width:2040px;padding-left:clamp(12px,1.5vw,28px);padding-right:clamp(12px,1.5vw,28px)}
+ .topbar{grid-column:1/-1;grid-row:1;width:100%;min-width:0}
+ #controlSidebar{grid-column:1;grid-row:2;position:sticky;top:12px;width:100%;max-height:calc(100svh - 24px);overflow-y:auto;overscroll-behavior:contain}
+ .app-shell>main{grid-column:2;grid-row:2;min-width:0;width:100%;max-width:none;margin:0}
+ .sidebar-mobile-toggle,.control-sidebar-overlay{display:none!important}
+ .workspace{grid-template-columns:minmax(0,1.2fr) minmax(350px,.8fr)!important;gap:15px!important;align-items:start}
+ .workspace>.board-column{grid-column:1!important;grid-row:1 / span 2!important;position:sticky;top:12px;align-self:start;padding:14px 16px;border:1px solid rgba(155,180,210,.13);border-radius:18px;background:linear-gradient(155deg,#17263a,#101a2a);box-shadow:0 16px 40px rgba(0,0,0,.2);min-width:0}
+ .workspace>.moves-panel{grid-column:2!important;grid-row:1!important;height:clamp(220px,30svh,330px);min-height:200px;max-height:360px;display:flex;flex-direction:column;overflow:hidden}
+ .workspace>.moves-panel .moves-list{flex:1;height:auto;min-height:0;max-height:none;overflow-y:auto}
+ .workspace>.analysis-panel{grid-column:2!important;grid-row:2!important;height:min(640px,calc(100svh - 300px));min-height:340px;max-height:calc(100svh - 260px);display:flex;flex-direction:column;overflow:hidden}
+ .workspace>.analysis-panel .analysis-content{flex:1 1 auto;min-height:0;overflow-y:auto}
+ .board-topline{height:35px}
+ .board-wrap{width:min(100%,86svh,920px)!important;max-width:920px!important;padding-left:32px!important;margin:0 auto}
+ .board-wrap .chessboard{width:100%;max-width:none;border-width:7px;border-radius:10px}
+ .board-footer{padding:10px 3px 12px}
+ .mini-stats{gap:6px;margin-top:4px}
+ .mini-stat{height:48px;padding:6px}
+ .control-sidebar{padding:13px;border:1px solid rgba(155,180,210,.14);border-radius:16px;background:linear-gradient(165deg,#17263a,#0f1929);box-shadow:0 16px 38px rgba(0,0,0,.2)}
+ .control-sidebar-head{display:flex;justify-content:space-between;align-items:center;padding:3px 2px 13px;border-bottom:1px solid rgba(155,180,210,.12)}
+ .control-sidebar-head>div{display:grid;gap:4px}.control-sidebar-head strong{font-size:14px;color:#eff5ff}.control-sidebar-head .icon-button{display:none}
+ .control-sidebar-section{padding:12px 0 3px;border-top:1px solid rgba(155,180,210,.1);margin-top:10px}
+ .sidebar-section-title{display:block;margin:0 0 9px 2px;color:#7890ad;font-size:8px;font-weight:1000;letter-spacing:1.5px}
+ #sidebarModeDock .mode-nav{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:11px 0 2px}
+ #sidebarModeDock .mode-tab{width:100%;height:37px;text-align:left;padding:0 11px;border-radius:8px;font-size:10px}
+ #sidebarModeDock .engine-board-tools{display:flex!important;flex-direction:column;align-items:flex-start;gap:7px;margin:7px 0 0;padding:9px;border-radius:8px}
+ #sidebarModeDock .engine-lines-toggle{font-size:9px}#sidebarModeDock .engine-lines-status{font-size:8px;line-height:1.4}
+ #sidebarImportDock .desktop-toolsbar{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+ #sidebarImportDock .desktop-engine-card{min-width:0;padding:5px 2px}#sidebarImportDock .desktop-tool-button{width:100%;height:34px;text-align:left}
+ #sidebarImportDock .desktop-depth-control{display:grid;grid-template-columns:1fr;gap:6px;padding:7px 2px;border:0;border-top:1px solid rgba(155,180,210,.1);margin:0}
+ #sidebarImportDock .desktop-depth-control select{width:100%;height:34px}
+ #sidebarImportDock .desktop-import-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ #sidebarQuickImportDock{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+ #sidebarQuickImportDock .button{width:100%;height:34px;padding:0 6px;font-size:9px}
+ #sidebarSettingsDock .settings-open-btn,#sidebarNewGameDock .button{width:100%;height:35px;justify-content:flex-start;text-align:left;margin-bottom:6px}
+ #sidebarPlayDock .play-mode-row{display:grid;grid-template-columns:1fr;gap:9px;margin:0}
+ #sidebarPlayDock .play-mode-row label{display:flex;flex-direction:column;align-items:stretch;gap:5px;font-size:9px}
+ #sidebarPlayDock .play-mode-row select{width:100%;max-width:none;height:35px}
+ #sidebarPlayDock .play-controls{display:flex!important;padding:0;background:transparent;border:0;box-shadow:none}
+ #sidebarPlayDock .play-instructions,#sidebarPlayDock .play-control-buttons{display:none}
+ .sidebar-engine-foot{display:flex;align-items:center;gap:7px;padding:13px 2px 2px;color:#778ca8;font-size:8px;line-height:1.35}
+ .sidebar-engine-dot{width:7px;height:7px;border-radius:50%;background:#56cf9b;box-shadow:0 0 0 3px rgba(86,207,155,.12);flex:0 0 7px}
+ .moves-legend{display:none!important}.moves-panel .moves-list{padding-top:10px}
+ .moves-panel .move-row{display:grid!important;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);min-height:37px;height:37px;gap:5px}
+ .moves-panel .move-cell{display:flex!important;align-items:center;visibility:visible!important;opacity:1;height:32px;min-width:0;padding:0 7px}
+ .moves-panel .move-cell .move-san{display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(min-width:1500px){.app-shell{grid-template-columns:245px minmax(0,1fr);column-gap:22px}.workspace{grid-template-columns:minmax(0,1.25fr) minmax(390px,.75fr)!important;gap:18px!important}.board-wrap{width:min(100%,88svh,980px)!important;max-width:980px!important}}
+@media(max-width:979px){
+ .app-shell{display:block}
+ .sidebar-mobile-toggle{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border:1px solid var(--line);border-radius:9px;background:#18243a;color:#dbe7f7;font-size:19px;line-height:1}
+ .topbar{display:flex;align-items:center}.topbar-right{margin-left:auto}
+ #controlSidebar{position:fixed;z-index:61;left:0;top:0;bottom:0;width:min(310px,88vw);max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:17px 15px 26px;background:linear-gradient(165deg,#17263a,#0f1929);border-right:1px solid rgba(155,180,210,.18);box-shadow:20px 0 60px #0008;transform:translateX(-105%);transition:transform .22s ease}
+ body.sidebar-open #controlSidebar{transform:translateX(0)}
+ .control-sidebar-overlay{display:none;position:fixed;z-index:60;inset:0;background:rgba(2,6,12,.66);backdrop-filter:blur(3px)}
+ body.sidebar-open .control-sidebar-overlay{display:block}
+ .control-sidebar-head{display:flex;justify-content:space-between;align-items:center;padding:2px 1px 13px;border-bottom:1px solid rgba(155,180,210,.12)}
+ .control-sidebar-head>div{display:grid;gap:4px}.control-sidebar-head strong{font-size:14px;color:#eff5ff}
+ .control-sidebar-section{padding:12px 0 3px;border-top:1px solid rgba(155,180,210,.1);margin-top:10px}
+ .sidebar-section-title{display:block;margin:0 0 9px 2px;color:#7890ad;font-size:8px;font-weight:1000;letter-spacing:1.5px}
+ #sidebarModeDock .mode-nav{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:11px 0 2px}
+ #sidebarModeDock .mode-tab{width:100%;height:38px;text-align:left;padding:0 11px;border-radius:8px}
+ #sidebarModeDock .engine-board-tools{display:flex!important;flex-direction:column;align-items:flex-start;gap:7px;margin:7px 0 0;padding:9px;border-radius:8px}
+ #sidebarModeDock .engine-lines-toggle{font-size:9px}#sidebarModeDock .engine-lines-status{font-size:8px;line-height:1.4}
+ #sidebarImportDock .desktop-toolsbar{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+ #sidebarImportDock .desktop-engine-card{min-width:0;padding:5px 2px}#sidebarImportDock .desktop-tool-button{width:100%;height:35px;text-align:left}
+ #sidebarImportDock .desktop-depth-control{display:grid;grid-template-columns:1fr;gap:6px;padding:7px 2px;border:0;border-top:1px solid rgba(155,180,210,.1);margin:0}
+ #sidebarImportDock .desktop-depth-control select{width:100%;height:35px}#sidebarImportDock .desktop-import-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ #sidebarQuickImportDock{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}#sidebarQuickImportDock .button{height:35px;padding:0 6px;font-size:9px}
+ #sidebarSettingsDock .settings-open-btn,#sidebarNewGameDock .button{width:100%;height:36px;justify-content:flex-start;text-align:left;margin-bottom:6px}
+ #sidebarPlayDock .play-mode-row{display:grid;grid-template-columns:1fr;gap:9px;margin:0}
+ #sidebarPlayDock .play-mode-row label{display:flex;flex-direction:column;align-items:stretch;gap:5px;font-size:9px}
+ #sidebarPlayDock .play-mode-row select{width:100%;max-width:none;height:35px}
+ #sidebarPlayDock .play-controls{display:flex!important;padding:0;background:transparent;border:0;box-shadow:none}
+ #sidebarPlayDock .play-instructions,#sidebarPlayDock .play-control-buttons{display:none}
+ .moves-legend{display:none!important}
+ .moves-panel .move-row{display:grid!important;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);min-height:35px;height:35px;gap:4px}
+ .moves-panel .move-cell{display:flex!important;align-items:center;visibility:visible!important;opacity:1;min-width:0;height:31px}
+ .moves-panel .move-cell .move-san{display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:760px){.topbar .sidebar-mobile-toggle{order:-1;margin-right:2px}#sidebarImportDock .desktop-toolsbar{display:flex!important}.board-wrap{width:min(100%,560px)!important;max-width:560px!important;padding-left:25px!important;margin-left:auto;margin-right:auto}.board-column{padding:9px!important}.moves-panel .moves-list{height:auto;min-height:160px;max-height:55vh}}
+@media(max-width:390px){#controlSidebar{width:min(290px,90vw)}.board-wrap{width:100%!important;padding-left:22px!important}}
+.moves-legend{display:none!important}
+.moves-panel .move-row{display:grid!important;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);align-items:center}
+.moves-panel .move-cell{display:flex!important;visibility:visible!important;opacity:1}
+.moves-panel .move-cell .move-san{display:block!important;min-width:0}
+
 </style></style>
 </head>
 <body>
@@ -992,6 +1081,17 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
         <input id="fileInput" type="file" accept=".pgn,.txt,text/plain" hidden>
       </div>
     </header>
+
+    <aside class="control-sidebar" id="controlSidebar" aria-label="Бічна панель керування">
+      <div class="control-sidebar-head"><div><span class="panel-kicker">CHESS INSPECTOR</span><strong>Керування</strong></div><button class="icon-button" id="sidebarCloseBtn" type="button" aria-label="Закрити меню">×</button></div>
+      <div id="sidebarModeDock"></div>
+      <section class="control-sidebar-section"><span class="sidebar-section-title">ГРА</span><div id="sidebarPlayDock"></div></section>
+      <section class="control-sidebar-section"><span class="sidebar-section-title">ІМПОРТ ПАРТІЙ</span><div id="sidebarImportDock"></div><div class="sidebar-quick-actions" id="sidebarQuickImportDock"></div></section>
+      <section class="control-sidebar-section"><span class="sidebar-section-title">НАЛАШТУВАННЯ</span><div id="sidebarSettingsDock"></div><div id="sidebarNewGameDock"></div></section>
+      <div class="sidebar-engine-foot"><span class="sidebar-engine-dot"></span><span>Stockfish працює локально в браузері</span></div>
+    </aside>
+    <div class="control-sidebar-overlay" id="controlSidebarOverlay"></div>
+    <button class="sidebar-mobile-toggle" id="sidebarToggleBtn" type="button" aria-label="Відкрити бічну панель" aria-expanded="false">☰</button>
 
     <main>
       <nav class="mode-nav" aria-label="Режими">
@@ -1316,6 +1416,7 @@ const dom = {
   gameLinkInput: $('gameLinkInput'), chessComUserInput: $('chessComUserInput'), importLinkBtn: $('importLinkBtn'), linkImportHint: $('linkImportHint'),
   closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'), restorePgnBtn: $('restorePgnBtn'),
   analysisModeBtn: $('analysisModeBtn'), duelModeBtn: $('duelModeBtn'), duelPanel: $('duelPanel'),
+  controlSidebar: $('controlSidebar'), sidebarToggleBtn: $('sidebarToggleBtn'), sidebarCloseBtn: $('sidebarCloseBtn'), sidebarOverlay: $('controlSidebarOverlay'),
   lichessModeBtn: $('lichessModeBtn'), lichessPanel: $('lichessPanel'),
   settingsModal: $('settingsModal'), settingsOpenBtn: $('settingsOpenBtn'), settingsCloseBtn: $('settingsCloseBtn'), settingsDoneBtn: $('settingsDoneBtn'),
   hashMemoryRange: $('hashMemoryRange'), hashMemoryValue: $('hashMemoryValue'), multiPvSelect: $('multiPvSelect'),
@@ -3088,6 +3189,19 @@ function drawChart() {
 }
 
 
+function mountControlSidebar(){
+ const byId=id=>document.getElementById(id);
+ const mode=document.querySelector('.mode-nav'),tools=document.querySelector('.desktop-toolsbar'),playMode=document.querySelector('.play-mode-row');
+ if(mode)byId('sidebarModeDock').appendChild(mode);
+ if(tools)byId('sidebarImportDock').appendChild(tools);
+ if(playMode)byId('sidebarPlayDock').appendChild(playMode);
+ for(const id of ['settingsOpenBtn']){const node=byId(id);if(node)byId('sidebarSettingsDock').appendChild(node);}
+ for(const id of ['newGameBtn']){const node=byId(id);if(node)byId('sidebarNewGameDock').appendChild(node);}
+ for(const id of ['pastePgnBtn','openPgnBtn']){const node=byId(id);if(node)byId('sidebarQuickImportDock').appendChild(node);}
+}
+function closeControlSidebar(){document.body.classList.remove('sidebar-open');dom.sidebarToggleBtn?.setAttribute('aria-expanded','false');}
+function openControlSidebar(){document.body.classList.add('sidebar-open');dom.sidebarToggleBtn?.setAttribute('aria-expanded','true');}
+
 function saveCiSettings(){
   try{localStorage.setItem('ci-settings',JSON.stringify(state.settings));}catch(_){}
 }
@@ -3448,7 +3562,7 @@ function setAppMode(mode){
   document.querySelector('.workspace')?.classList.toggle('hidden',other);
   document.getElementById('bottomGrid')?.classList.toggle('hidden',other);
   document.getElementById('trainingCard')?.classList.toggle('hidden',other);
-  document.querySelector('.desktop-toolsbar')?.classList.toggle('hidden',other);
+   
   document.querySelector('.mobile-tabs')?.classList.toggle('hidden',other);
   dom.duelPanel.classList.toggle('hidden',!duel);
   dom.lichessPanel.classList.toggle('hidden',!lichess);
@@ -3936,6 +4050,12 @@ document.addEventListener('drop', async (event) => {
 });
 
 // Initial local two-player board.
+mountControlSidebar();
+dom.sidebarToggleBtn.addEventListener('click',()=>document.body.classList.contains('sidebar-open')?closeControlSidebar():openControlSidebar());
+dom.sidebarCloseBtn.addEventListener('click',closeControlSidebar);
+dom.sidebarOverlay.addEventListener('click',closeControlSidebar);
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeControlSidebar();});
+document.getElementById('sidebarModeDock').addEventListener('click',event=>{if(event.target.closest('#analysisModeBtn,#duelModeBtn,#lichessModeBtn'))closeControlSidebar();});
 dom.clearGameBtn.disabled = false;
 dom.clearGameBtn.textContent = 'Нова гра';
 dom.exportPgnBtn.disabled = true;
