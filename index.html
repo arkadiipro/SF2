@@ -1063,6 +1063,11 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
 .moves-panel .move-cell{display:flex!important;visibility:visible!important;opacity:1}
 .moves-panel .move-cell .move-san{display:block!important;min-width:0}
 
+
+@media(min-width:980px){.moves-panel{display:flex!important;flex-direction:column;min-height:0}.moves-panel .moves-list{display:block;min-height:0}.analysis-panel{min-width:0}}
+@media(max-width:979px){.moves-panel{display:flex!important;flex-direction:column;min-height:0}.moves-panel .moves-list{display:block;min-height:0}}
+@media(max-width:760px){.sidebar-mobile-toggle{position:relative;z-index:2;display:grid!important;flex:0 0 35px;margin-right:7px}}
+
 </style></style>
 </head>
 <body>
@@ -2978,7 +2983,7 @@ async function runAnalysis() {
       const bookMove=isOpeningBookMove(beforeFen,playedUci,i);
       const forcedMove=isForcedMove(beforeFen,playedUci);
       const quality=classifyMove(lossCp,isBest,{book:bookMove,forced:forcedMove,missedWin:!isRecommended&&beforeMoverCp>=180&&afterMoverCp<=50,brilliant:isBest&&isBrilliantSacrifice(beforeFen,playedUci,previous.pv,afterMoverCp),great:isBest&&beforeMoverCp<=-250&&afterMoverCp>=-60});
-      const recommendedQuality=isRecommended&&!isBest?(recommendedDelta!==null&&recommendedDelta<=10?'excellent':'good'):quality;
+      const recommendedQuality=bookMove?'book':forcedMove?'forced':(isRecommended&&!isBest?(recommendedDelta!==null&&recommendedDelta<=10?'excellent':'good'):quality);
       const side = move.color === 'w' ? 'white' : 'black';
       const bestLine = previous.pv?.length ? uciToSanForLine(beforeFen, previous.pv) : bestSan;
       const replyLine = after.pv?.length ? uciToSanForLine(afterFen, after.pv) : '';
@@ -3250,6 +3255,8 @@ function drawChart() {
 function mountControlSidebar(){
  const byId=id=>document.getElementById(id);
  const mode=document.querySelector('.mode-nav'),tools=document.querySelector('.desktop-toolsbar'),playMode=document.querySelector('.play-mode-row');
+ const topbar=document.querySelector('.topbar'),menuButton=byId('sidebarToggleBtn');
+ if(topbar&&menuButton)topbar.insertBefore(menuButton,topbar.firstChild);
  if(mode)byId('sidebarModeDock').appendChild(mode);
  if(tools)byId('sidebarImportDock').appendChild(tools);
  if(playMode)byId('sidebarPlayDock').appendChild(playMode);
