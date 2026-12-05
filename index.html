@@ -862,6 +862,49 @@ body{background:#302e2b}
   .mini-stats{display:none}
 }
 
+
+/* Compact settings */
+.settings-open-btn{gap:7px}
+.settings-modal{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto}
+.settings-section{border-top:1px solid var(--line);padding:17px 0 14px;margin-top:8px}
+.settings-section-title{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+.settings-section-title>span{width:37px;height:37px;border-radius:11px;background:rgba(108,170,255,.12);display:grid;place-items:center;font-size:19px}
+.settings-section-title>div{display:flex;flex-direction:column;gap:3px}
+.settings-section-title strong{font-size:13px}
+.settings-section-title small{font-size:10px;color:var(--muted);line-height:1.5}
+.settings-field{margin:13px 0}
+.settings-field-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:10px}
+.settings-field label{font-size:11px;font-weight:900;color:#cbd8ea}
+.settings-field-head strong{font-size:12px;color:#9ec5ff}
+.settings-field select{width:100%;background:#18253b;border:1px solid var(--line);border-radius:8px;color:#e1ebfa;padding:9px 10px;font-size:11px}
+.settings-field input[type=range]{width:100%;accent-color:#77b2ff}
+.settings-field p{font-size:9px;color:var(--muted);line-height:1.55;margin:7px 0 0}
+.settings-range-labels{display:flex;justify-content:space-between;color:var(--muted-2);font-size:8px}
+.settings-tip{background:rgba(104,160,232,.08);border:1px solid rgba(112,169,240,.13);border-radius:9px;padding:10px 11px;color:#9eb2ce;font-size:9px;line-height:1.55;margin-top:10px}
+.settings-preview{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:15px}
+.settings-preview>div:last-child{display:flex;flex-direction:column;gap:3px}
+.settings-preview strong{font-size:10px}
+.settings-preview small{font-size:9px;color:var(--muted)}
+.settings-preview-board{display:grid;grid-template-columns:repeat(4,24px);grid-auto-rows:24px;border-radius:5px;overflow:hidden}
+.settings-preview-board span{display:grid;place-items:center;font-size:16px}
+.settings-preview-board span:nth-child(4n+1),.settings-preview-board span:nth-child(4n+3){background:#718ba9;color:#172438}
+.settings-preview-board span:nth-child(4n+2),.settings-preview-board span:nth-child(4n+4){background:#d8e1ed;color:#fff}
+.settings-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.settings-footer span{font-size:9px;color:var(--muted-2)}
+body[data-board-theme="blue"] .square.light{background:#d6dfeb}
+body[data-board-theme="blue"] .square.dark{background:#708aa9}
+body[data-board-theme="green"] .square.light{background:#eeeed2}
+body[data-board-theme="green"] .square.dark{background:#779656}
+body[data-board-theme="wood"] .square.light{background:#ead2ad}
+body[data-board-theme="wood"] .square.dark{background:#a9774f}
+body[data-board-theme="purple"] .square.light{background:#e9e0f4}
+body[data-board-theme="purple"] .square.dark{background:#8b78ad}
+.glyph-piece{font-family:"DejaVu Sans",serif;font-size:clamp(30px,5.1vw,65px);line-height:1;display:block;pointer-events:none;position:relative;z-index:1}
+.glyph-piece.white-piece{color:#fff;text-shadow:0 1px 1px #31445e,0 0 2px #26384f}
+.glyph-piece.black-piece{color:#172438;text-shadow:0 1px 1px rgba(255,255,255,.25)}
+@media(max-width:760px){.settings-modal{padding:14px;max-height:92vh}.settings-open-label{display:none}}
+@media(max-width:410px){.settings-footer{align-items:flex-start;flex-direction:column}.settings-footer .button{width:100%}}
+
 </style></style>
 </head>
 <body>
@@ -874,6 +917,7 @@ body{background:#302e2b}
       <div class="topbar-right">
         <div class="engine-pill" id="enginePill"><span class="status-dot"></span><span id="engineStatus">Stockfish: підготовка…</span></div>
         <button class="button button-quiet" id="newGameBtn" type="button">Нова гра</button>
+        <button class="button button-outline settings-open-btn" id="settingsOpenBtn" type="button" aria-label="Налаштування"><span>⚙</span><span class="settings-open-label">Налаштування</span></button>
         <button class="button button-outline" id="pastePgnBtn" type="button">PGN / URL</button>
         <button class="button button-primary" id="openPgnBtn" type="button"><span class="button-plus">＋</span> Завантажити PGN</button>
         <input id="fileInput" type="file" accept=".pgn,.txt,text/plain" hidden>
@@ -1120,6 +1164,34 @@ body{background:#302e2b}
       </div>
     </div>
   </div>
+
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card settings-modal">
+      <div class="modal-header"><div><span class="panel-kicker">CHESS INSPECTOR</span><h2 id="settingsModalTitle">Налаштування</h2></div><button class="icon-button" id="settingsCloseBtn" type="button" aria-label="Закрити">×</button></div>
+      <div class="settings-section">
+        <div class="settings-section-title"><span>⚡</span><div><strong>Швидкість Stockfish</strong><small>Пам’ять і кількість варіантів</small></div></div>
+        <div class="settings-field">
+          <div class="settings-field-head"><label for="hashMemoryRange">Пам’ять Hash</label><strong id="hashMemoryValue">64 МБ</strong></div>
+          <input id="hashMemoryRange" type="range" min="32" max="512" step="32" value="64">
+          <div class="settings-range-labels"><span>32 МБ</span><span>512 МБ</span></div>
+          <p>Це кеш позицій Stockfish. Більший Hash іноді допомагає довгому аналізу, але не додає процесору потужності. Для слабкого ПК почни з 64–128 МБ.</p>
+        </div>
+        <div class="settings-field">
+          <div class="settings-field-head"><label for="multiPvSelect">Кількість варіантів</label></div>
+          <select id="multiPvSelect"><option value="1">1 · найшвидше</option><option value="2">2 · баланс</option><option value="3">3 · більше ідей</option></select>
+          <p>Кілька ліній одночасно сповільнюють пошук найкращого ходу. Для швидкої відповіді залиш 1.</p>
+        </div>
+        <div class="settings-tip">Браузер не дозволяє встановити жорсткий ліміт RAM для всієї вкладки. Цей параметр обмежує лише Hash Stockfish, а не пам’ять сторінки, WASM і браузера.</div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title"><span>🎨</span><div><strong>Зовнішній вигляд</strong><small>Дошка та дизайн шахових фігур</small></div></div>
+        <div class="settings-field"><div class="settings-field-head"><label for="boardThemeSelect">Колір дошки</label></div><select id="boardThemeSelect"><option value="blue">Синьо-сіра</option><option value="green">Класична зелена</option><option value="wood">Дерев’яна</option><option value="purple">Фіолетова</option></select></div>
+        <div class="settings-field"><div class="settings-field-head"><label for="pieceStyleSelect">Дизайн фігур</label></div><select id="pieceStyleSelect"><option value="svg">Modern · об’ємні SVG</option><option value="unicode">Classic · символи</option></select></div>
+        <div class="settings-preview"><div class="settings-preview-board" id="settingsPreviewBoard"><span>♜</span><span>♞</span><span>♝</span><span>♛</span><span>♚</span><span>♝</span><span>♞</span><span>♜</span></div><div><strong>Попередній вигляд</strong><small>Зміни застосовуються одразу.</small></div></div>
+      </div>
+      <div class="settings-footer"><span id="settingsSavedLabel">Налаштування зберігаються автоматично</span><button class="button button-primary" id="settingsDoneBtn" type="button">Готово</button></div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status"></div>
 
   <script type="module">
@@ -1148,6 +1220,9 @@ const dom = {
   gameLinkInput: $('gameLinkInput'), chessComUserInput: $('chessComUserInput'), importLinkBtn: $('importLinkBtn'), linkImportHint: $('linkImportHint'),
   closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'), restorePgnBtn: $('restorePgnBtn'),
   analysisModeBtn: $('analysisModeBtn'), duelModeBtn: $('duelModeBtn'), duelPanel: $('duelPanel'),
+  settingsModal: $('settingsModal'), settingsOpenBtn: $('settingsOpenBtn'), settingsCloseBtn: $('settingsCloseBtn'), settingsDoneBtn: $('settingsDoneBtn'),
+  hashMemoryRange: $('hashMemoryRange'), hashMemoryValue: $('hashMemoryValue'), multiPvSelect: $('multiPvSelect'),
+  boardThemeSelect: $('boardThemeSelect'), pieceStyleSelect: $('pieceStyleSelect'),
   engineBoardTools: $('engineBoardTools'), showBestMoves: $('showBestMoves'), engineLines: $('engineLines'), engineLinesStatus: $('engineLinesStatus'),
   whiteName: $('whiteName'), blackName: $('blackName'), whiteRating: $('whiteRating'), blackRating: $('blackRating'),
   eventName: $('eventName'), gameDate: $('gameDate'), movesList: $('movesList'), movesCountBadge: $('movesCountBadge'),
@@ -1231,6 +1306,19 @@ const duelState = {
   sampleGeneration: false,
   autoImportOnFinish: false,
 };
+
+
+const SETTINGS_DEFAULTS = { hashMb: window.innerWidth > 760 ? 64 : 32, multiPv: 1, boardTheme: 'blue', pieceStyle: 'svg' };
+let savedSettings = {};
+try { savedSettings = JSON.parse(localStorage.getItem('ci-settings') || '{}') || {}; } catch (_) {}
+state.settings = {
+  hashMb: Math.max(32, Math.min(512, Math.round(Number(savedSettings.hashMb ?? SETTINGS_DEFAULTS.hashMb) / 32) * 32)),
+  multiPv: Math.max(1, Math.min(3, Number(savedSettings.multiPv) || 1)),
+  boardTheme: ['blue','green','wood','purple'].includes(savedSettings.boardTheme) ? savedSettings.boardTheme : SETTINGS_DEFAULTS.boardTheme,
+  pieceStyle: ['svg','unicode'].includes(savedSettings.pieceStyle) ? savedSettings.pieceStyle : SETTINGS_DEFAULTS.pieceStyle
+};
+document.body.dataset.boardTheme = state.settings.boardTheme;
+document.body.dataset.pieceStyle = state.settings.pieceStyle;
 
 const PIECES = {
   wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙',
@@ -1710,6 +1798,10 @@ async function refreshBestMovesForPosition(){
 
 function pieceArtwork(piece,animate=false){
  if(!piece)return'';
+ if(state.settings?.pieceStyle==='unicode'){
+  const symbol=PIECES[piece.color+piece.type]||'';
+  return '<span class="piece glyph-piece '+(piece.color==='w'?'white-piece':'black-piece')+(animate?' piece-arrival':'')+'">'+symbol+'</span>';
+ }
  const white=piece.color==='w',fill=white?'#f7f3e8':'#202d3a',stroke=white?'#536777':'#d4e0e8',detail=white?'#c4d0d2':'#647b8d';
  const shapes={
   p:`<circle cx="50" cy="24" r="13"/><path d="M38 40 Q25 55 33 68 L27 81 H73 L67 68 Q75 55 62 40 Z"/><path d="M22 82 H78 L83 91 H17 Z"/>`,
@@ -2062,7 +2154,7 @@ function formatEval(cp, mate = null) {
   return `${sign}${pawns.toFixed(2)}`;
 }
 
-function engineLineCount(){return window.innerWidth>760?5:3;}
+function engineLineCount(){return Math.max(1,Math.min(3,Number(state.settings?.multiPv)||1));}
 function parseInfo(line){
  const d=line.match(/\bdepth (\d+)/),m=line.match(/\bmultipv (\d+)/),s=line.match(/\bscore (cp|mate) (-?\d+)/),p=line.match(/\bpv (.+)$/);
  return {depth:d?Number(d[1]):0,multipv:m?Number(m[1]):1,score:s?{type:s[1],value:Number(s[2])}:null,pv:p?p[1].trim().split(/\s+/):[],bound:/\b(?:lowerbound|upperbound)\b/.test(line)};
@@ -2176,7 +2268,7 @@ function ensureEngine() {
       }
       if (line.includes('uciok') && !uciOk) {
         uciOk = true;
-        worker.postMessage(`setoption name Hash value ${window.innerWidth>760?64:32}`);
+        worker.postMessage(`setoption name Hash value ${state.settings.hashMb}`);
         worker.postMessage(`setoption name MultiPV value ${engineLineCount()}`);
         worker.postMessage('isready');
       }
@@ -2228,6 +2320,7 @@ function engineSearch(fen,depth,onInfo=null){
   if(!state.engine||!state.engineReady){reject(new Error('Stockfish ще не готовий.'));return;}
   if(state.activeSearch){reject(new Error('Попередній пошук ще виконується.'));return;}
   state.activeSearch={resolve,reject,lastInfo:null,lines:new Map(),onInfo};
+  state.engine.postMessage(`setoption name Hash value ${state.settings.hashMb}`);
   state.engine.postMessage(`setoption name MultiPV value ${engineLineCount()}`);
   state.engine.postMessage(`position fen ${fen}`);
   state.engine.postMessage(`go depth ${depth}`);
@@ -2827,6 +2920,27 @@ function drawChart() {
   ctx.fillText(`${Math.max(0, values.length - 1)} ходів`, width - 62, height - 5);
 }
 
+
+function saveCiSettings(){
+  try{localStorage.setItem('ci-settings',JSON.stringify(state.settings));}catch(_){}
+}
+function applyCiSettings(){
+  document.body.dataset.boardTheme=state.settings.boardTheme;
+  document.body.dataset.pieceStyle=state.settings.pieceStyle;
+  dom.hashMemoryRange.value=String(state.settings.hashMb);
+  dom.hashMemoryValue.textContent=state.settings.hashMb+' МБ';
+  dom.multiPvSelect.value=String(state.settings.multiPv);
+  dom.boardThemeSelect.value=state.settings.boardTheme;
+  dom.pieceStyleSelect.value=state.settings.pieceStyle;
+  if(state.engineReady&&!state.activeSearch){
+    state.engine?.postMessage('setoption name Hash value '+state.settings.hashMb);
+    state.engine?.postMessage('setoption name MultiPV value '+engineLineCount());
+  }
+  renderPosition();
+}
+function openCiSettings(){applyCiSettings();dom.settingsModal.classList.remove('hidden');}
+function closeCiSettings(){dom.settingsModal.classList.add('hidden');}
+
 function setAppMode(mode){
   const duel=mode==='duel';
   if(!duel && duelState.running){
@@ -3175,6 +3289,25 @@ document.addEventListener('pointercancel',handleBoardPointerCancel);
 dom.restorePgnBtn.addEventListener('click',restoreOriginalPgn);
 dom.analysisModeBtn.addEventListener('click',()=>setAppMode('analysis'));
 dom.duelModeBtn.addEventListener('click',()=>setAppMode('duel'));
+dom.settingsOpenBtn.addEventListener('click',openCiSettings);
+dom.settingsCloseBtn.addEventListener('click',closeCiSettings);
+dom.settingsDoneBtn.addEventListener('click',closeCiSettings);
+dom.settingsModal.addEventListener('click',event=>{if(event.target===dom.settingsModal)closeCiSettings();});
+dom.hashMemoryRange.addEventListener('input',()=>{
+  state.settings.hashMb=Number(dom.hashMemoryRange.value)||64;
+  dom.hashMemoryValue.textContent=state.settings.hashMb+' МБ';
+  saveCiSettings();
+  if(state.engineReady&&!state.activeSearch)state.engine?.postMessage('setoption name Hash value '+state.settings.hashMb);
+});
+dom.multiPvSelect.addEventListener('change',()=>{
+  state.settings.multiPv=Math.max(1,Math.min(3,Number(dom.multiPvSelect.value)||1));
+  saveCiSettings();
+  if(state.engineReady&&!state.activeSearch)state.engine?.postMessage('setoption name MultiPV value '+engineLineCount());
+  renderPosition();
+});
+dom.boardThemeSelect.addEventListener('change',()=>{state.settings.boardTheme=dom.boardThemeSelect.value;saveCiSettings();applyCiSettings();});
+dom.pieceStyleSelect.addEventListener('change',()=>{state.settings.pieceStyle=dom.pieceStyleSelect.value;saveCiSettings();applyCiSettings();});
+applyCiSettings();
 duelDom.back.addEventListener('click',()=>setAppMode('analysis'));
 duelDom.whiteLevelValue.textContent=duelDom.whiteLevel.value;
 duelDom.blackLevelValue.textContent=duelDom.blackLevel.value;
@@ -3219,7 +3352,7 @@ dom.promotionModal.querySelectorAll('[data-promotion]').forEach((button) => {
   });
 });
 if(window.innerWidth<=760)dom.depthSelect.value='10';
-else dom.depthSelect.value='20';
+else dom.depthSelect.value='12';
 if(dom.desktopDepthSelect)dom.desktopDepthSelect.value=dom.depthSelect.value;
 const AVAILABLE_ENGINE_VERSIONS = ['19.0.1', '18.0.8', '17.1.0'];
 const savedEngineVersion = localStorage.getItem('ci-engine-version');
@@ -3258,6 +3391,10 @@ dom.prevBtn.addEventListener('click', () => goToPly(state.currentPly - 1));
 dom.nextBtn.addEventListener('click', () => goToPly(state.currentPly + 1));
 dom.toEndBtn.addEventListener('click', () => goToPly(state.moves.length));
 document.addEventListener('keydown', (event) => {
+  if (!dom.settingsModal.classList.contains('hidden')) {
+    if (event.key === 'Escape') closeCiSettings();
+    return;
+  }
   if (!dom.pgnModal.classList.contains('hidden')) {
     if (event.key === 'Escape') closePgnModal();
     return;
