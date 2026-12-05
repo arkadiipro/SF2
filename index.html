@@ -955,6 +955,25 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
 @media(max-width:850px){.lichess-game-layout{grid-template-columns:minmax(0,1fr)}.lichess-board-frame{width:min(100%,560px)}.lichess-controls{display:grid;grid-template-columns:1fr 1fr}.lichess-moves-card,.lichess-action-row,.lichess-external-link{grid-column:1/-1}}
 @media(max-width:760px){.lichess-intro{align-items:flex-start;flex-direction:column;padding:15px}.lichess-connect{padding:15px}.lichess-token-row{flex-direction:column}.lichess-board-card{padding:10px}.lichess-board{border-width:4px}.lichess-controls{grid-template-columns:1fr}.lichess-moves-card,.lichess-action-row,.lichess-external-link{grid-column:1}.lichess-clock-row>div{padding:7px}.lichess-clock-row strong{font-size:12px}}
 
+
+/* Chess.com-style 11 move-classification badges */
+.quality-icon-wrap{width:17px;height:17px;display:inline-grid;place-items:center;flex:0 0 auto;overflow:hidden;border-radius:50%;vertical-align:middle}
+.quality-icon-image{display:block;width:100%;height:100%;object-fit:contain}
+.quality-icon-svg-fallback{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.quality-icon-svg-fallback[hidden]{display:none}
+.move-grade .quality-icon-wrap{width:19px;height:19px}
+.piece-grade-badge .quality-icon-wrap{width:18px;height:18px}
+.move-quality .quality-icon-wrap{width:18px;height:18px}
+.analysis-candidate-rank .quality-icon-wrap{width:15px;height:15px}
+.moves-legend{gap:8px 11px;align-items:center}
+.moves-legend .legend-grade{display:inline-flex;align-items:center;gap:4px;color:#aebdd2;font-size:8px;font-weight:800}
+.moves-legend .quality-icon-wrap{width:14px;height:14px}
+.grade-book{color:#f0d1a1!important;border:1px solid #c99b59;background:#4b3b2a!important}
+.grade-forced{color:#b9d7ff!important;border:1px solid #80b6ed;background:#263f5d!important}
+.move-grade.book{color:#eacb99}.move-grade.forced{color:#9fcaff}
+.move-quality.book{color:#f0d1a1;background:#4b3b2a}
+.move-quality.forced{color:#b9d7ff;background:#263f5d}
+
 </style></style>
 </head>
 <body>
@@ -979,7 +998,7 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
         <button class="mode-tab is-active" id="analysisModeBtn" type="button">Аналіз партії</button>
         <button class="mode-tab" id="duelModeBtn" type="button">♟ Stockfish vs Stockfish</button>
         <button class="mode-tab" id="lichessModeBtn" type="button">♟ Lichess</button>
-        <div class="engine-board-tools" id="engineBoardTools"><label class="engine-lines-toggle"><input id="showBestMoves" type="checkbox" checked><span>Показувати найкращі ходи</span></label><span class="engine-lines-status" id="engineLinesStatus">Стрілки з’являться після аналізу</span></div></nav>
+        <div class="engine-board-tools" id="engineBoardTools"><label class="engine-lines-toggle"><input id="showBestMoves" type="checkbox" checked><span>Підказки Stockfish</span></label><span class="engine-lines-status" id="engineLinesStatus">Стрілки з’являться після аналізу</span></div></nav>
 
       <section class="lichess-panel hidden" id="lichessPanel">
         <div class="lichess-intro card">
@@ -1087,7 +1106,7 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
             <div><span class="panel-kicker">ПАРТІЯ</span><h2>Ходи</h2></div>
             <span class="count-badge" id="movesCountBadge">0</span>
           </div>
-          <div class="moves-legend"><span><i class="legend-dot dot-brilliant"></i>Блискучий</span><span><i class="legend-dot dot-good"></i>Найкращий / добре</span><span><i class="legend-dot dot-inaccuracy"></i>Неточність</span><span><i class="legend-dot dot-mistake"></i>Помилка</span><span><i class="legend-dot dot-blunder"></i>Груба</span></div>
+          <div class="moves-legend" id="moveGradeLegend" aria-label="Позначки якості ходів"></div>
           <div class="moves-list" id="movesList"><div class="empty-moves"><div class="empty-icon">♟</div><strong>Твоя партія починається тут</strong><span>Зроби перший хід на дошці. Можна грати за обидві сторони на одному пристрої.</span></div></div>
           <div class="moves-bottom"><span id="movesFooterText">Очікування PGN</span><div class="moves-actions"><button class="text-button export-pgn-button" id="exportPgnBtn" type="button" disabled>⇩ PGN</button><button class="text-button" id="clearGameBtn" type="button" disabled>Очистити</button></div></div>
         </aside>
@@ -1415,13 +1434,49 @@ const QUALITY = {
   brilliant:{label:'Блискучий хід',className:'brilliant',symbol:'!!'},
   great:{label:'Чудовий хід',className:'great',symbol:'!'},
   best:{label:'Найкращий хід',className:'best',symbol:'★'},
-  excellent:{label:'Відмінно',className:'excellent',symbol:'✓'},
+  excellent:{label:'Відмінно',className:'excellent',symbol:'👍'},
+  forced:{label:'Примусовий хід',className:'forced',symbol:'→'},
   good:{label:'Добре',className:'good',symbol:'✓'},
+  book:{label:'Книжковий хід · теорія',className:'book',symbol:'📖'},
   inaccuracy:{label:'Неточність',className:'inaccuracy',symbol:'?!'},
   mistake:{label:'Помилка',className:'mistake',symbol:'?'},
+  miss:{label:'Пропуск тактики',className:'miss',symbol:'×'},
   blunder:{label:'Груба помилка',className:'blunder',symbol:'??'},
-  miss:{label:'Пропущена перемога',className:'miss',symbol:'□'},
 };
+
+
+const OPENING_BOOK_LINES = ["e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6","e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 O-O O-O","e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O","e4 e5 Nc3 Nf6 f4 d5","e4 e5 f4 exf4 Nf3 g5","e4 e5 d4 exd4 c3 dxc3 Bc4","e4 e5 d4 exd4 Qxd4 Nc6","e4 e5 Nf3 Nf6 Nxe5 d6 d4","e4 e5 Nf3 Nc6 d4 exd4 Nxd4","e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6","e4 c5 Nf3 Nc6 d4 cxd4 Nxd4","e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7","e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7","e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7","e4 c6 d4 d5 Nc3 dxe4 Nxe4","e4 c6 d4 d5 e5 Bf5","e4 d5 exd5 Qxd5 Nc3 Qa5","e4 d5 exd5 Nf6 d4 Nxd5","e4 d6 d4 Nf6 Nc3 g6","e4 Nf6 e5 Nd5 d4 d6","e4 g6 d4 Bg7 Nc3 d6","d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7","d4 d5 c4 c6 Nc3 Nf6 Nf3 e6","d4 Nf6 c4 g6 Nc3 Bg7 e4 d6","d4 Nf6 c4 e6 Nc3 Bb4","d4 Nf6 c4 e6 Nf3 b6","d4 Nf6 c4 c5 d5 e6 Nc3 exd5","d4 Nf6 c4 e5 d5","d4 Nf6 Nf3 g6 c4 Bg7 Nc3 O-O","d4 d5 Nf3 Nf6 c4 e6 Nc3 Be7","d4 d5 Bf4 Nf6 e3 e6 Nf3","d4 d5 Bf4 c5 e3 Nc6","Nf3 d5 g3 c5 Bg2 Nc6 O-O","Nf3 Nf6 c4 e6 g3 d5 Bg2 Be7","c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5","c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7","c4 Nf6 Nc3 e6 Nf3 d5","f4 d5 Nf3 g6 g3 Bg7 Bg2","b3 e5 Bb2 Nc6 e3 Nf6","g3 d5 Bg2 e5 c4","e4 c5 e5 Nc6 Nf3 d6 Bb5","e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6","e4 c5 Nc3 Nc6 Nf3 e6 Bb5","d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5","d4 f5 c4 Nf6 Nc3 e6 Nf3 Bb4","e4 e5 Nf3 Nc6 d4 exd4 Bc4","e4 e5 Bc4 Nf6 d3 Bc5 Nf3 d6"];
+function bookFenKey(fen){return String(fen||'').split(' ').slice(0,4).join(' ');}
+function buildOpeningBook(){
+ const book=new Map();
+ for(const line of OPENING_BOOK_LINES){
+  const game=new Chess();
+  for(const san of line.split(/\s+/)){
+   const key=bookFenKey(game.fen());
+   let move=null;
+   try{move=game.move(san);}catch(_){move=null;}
+   if(!move)break;
+   const uci=move.from+move.to+(move.promotion||'');
+   if(!book.has(key))book.set(key,new Set());
+   book.get(key).add(uci);
+  }
+ }
+ return book;
+}
+const OPENING_BOOK=buildOpeningBook();
+function isOpeningBookMove(fen,uci,ply){
+ if(ply>=20)return false;
+ return OPENING_BOOK.get(bookFenKey(fen))?.has(uci)===true;
+}
+function isForcedMove(fen,uci){
+ try{
+  const game=new Chess();game.load(fen);
+  const legal=game.moves({verbose:true});
+  if(legal.length!==1)return false;
+  const move=legal[0];
+  return move.from+move.to+(move.promotion||'')===uci;
+ }catch(_){return false;}
+}
 
 function showToast(message, duration = 2600) {
   dom.toast.textContent = message;
@@ -1743,18 +1798,27 @@ function renderMoveList() {
 
 
 function qualityIconSvg(quality){
- const icons={
-  brilliant:'<path d="M10 1.7 12.1 7.8 18.3 10l-6.2 2.2L10 18.3l-2.1-6.1L1.7 10l6.2-2.2L10 1.7Z" fill="currentColor" stroke="none"/><path d="m16.2 2 .6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7Z" fill="currentColor" stroke="none"/>',
-  great:'<path d="M5 3h10v3.5a5 5 0 0 1-10 0V3Z"/><path d="M5 5H2.5v1a3.5 3.5 0 0 0 3.2 3.5M15 5h2.5v1a3.5 3.5 0 0 1-3.2 3.5M10 11.5V15m-3 3h6m-5-3h4"/>',
-  best:'<circle cx="10" cy="10" r="8"/><path d="m6 10 2.6 2.6L14.5 7"/>',
-  excellent:'<path d="m3 10.5 4.4 4.2L17 5"/>',
-  good:'<circle cx="10" cy="10" r="8"/><path d="m6.2 10 2.5 2.5L14 7.2"/>',
-  inaccuracy:'<path d="M10 2 19 18H1L10 2Z"/><path d="M10 7v5m0 3v.2"/>',
-  mistake:'<circle cx="10" cy="10" r="8"/><path d="M7.5 7.2a2.6 2.6 0 1 1 4.4 1.9c-1.2 1-1.9 1.5-1.9 3m0 2.2v.2"/>',
-  blunder:'<path d="m6 2 8 0 4 6v4l-4 6H6l-4-6V8l4-6Z"/><path d="m7 7 6 6m0-6-6 6"/>',
-  miss:'<circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2m-3 1.5v.2"/>'
- };
- return '<svg class="quality-icon-svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'+(icons[quality]||icons.good)+'</svg>';
+ const iconSources={"brilliant":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/php4ena5mpf1bjlf8hccpv.png","great":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phpobj5vs9pecrl4BZmIPd.png","best":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phpvjtpi9m3qbbgfvXvhZR.png","excellent":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phpr0g4j3fddqdabQwH119.png","forced":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phprpbn5fvlm4nv94nJhKZ.png","good":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phpkr7oe5aum6gqbz2W8KY.png","book":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/php0b4b91lpguqu22XeNA3.png","inaccuracy":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phpuaotu0b8ovcr9payx0o.png","mistake":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phpi81juimlh0mtfh6D5vQ.png","miss":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phpj69kvm6s0nu2ftFs7LH.png","blunder":"https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/Wind/phppbq8cu64p8r59HoroLw.png"};
+ const fallbackPaths={"brilliant":"<path d=\"m12 2 2.2 6.3L21 11l-6.8 2.7L12 21l-2.2-7.3L3 11l6.8-2.7L12 2Z\"/><path d=\"m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z\"/>","great":"<path d=\"M6 4h12v5a6 6 0 0 1-12 0V4Z\"/><path d=\"M6 6H3v2a5 5 0 0 0 5 5m10-7h3v2a5 5 0 0 1-5 5M12 15v4m-4 2h8\"/>","best":"<path d=\"m12 2 2.9 6 6.6.9-4.8 4.7 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.7 6.6-.9L12 2Z\"/>","excellent":"<path d=\"M7 10V21H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 11h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 18 10h-4l.7-3.3A2.5 2.5 0 0 0 12.2 4L7 10Z\"/>","forced":"<path d=\"M3 12h17m-6-6 6 6-6 6\"/>","good":"<path d=\"m4 12 5 5L20 6\"/>","book":"<path d=\"M3 5.5c3-1.4 6-.8 9 1.5v13c-3-2.3-6-2.9-9-1.5v-13Z\"/><path d=\"M21 5.5c-3-1.4-6-.8-9 1.5v13c3-2.3 6-2.9 9-1.5v-13Z\"/><path d=\"M12 7v13\"/>","inaccuracy":"<path d=\"M12 3 22 21H2L12 3Z\"/><path d=\"M12 9v5m0 3v.1\"/>","mistake":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.3 9a2.8 2.8 0 1 1 4.8 2c-1.2 1-2.1 1.6-2.1 3.1m0 3v.1\"/>","miss":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 8 8 8m0-8-8 8\"/>","blunder":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8.5 8.5 7 7m0-7-7 7\"/><path d=\"M12 4v5m0 3v.1\"/>"};
+ const url=iconSources[quality]||iconSources.good;
+ const fallback=fallbackPaths[quality]||fallbackPaths.good;
+ return '<span class="quality-icon-wrap qi-'+quality+'" aria-hidden="true"><img class="quality-icon-image" src="'+url+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><svg class="quality-icon-svg-fallback" viewBox="0 0 24 24" focusable="false" hidden>'+fallback+'</svg></span>';
+}
+document.addEventListener('error',function(event){
+ const img=event.target;
+ if(img&&img.tagName==='IMG'&&img.classList&&img.classList.contains('quality-icon-image')){
+  img.hidden=true;
+  const fallback=img.nextElementSibling;
+  if(fallback)fallback.hidden=false;
+ }
+},true);
+function renderQualityLegend(){
+ const host=$('moveGradeLegend');
+ if(!host)return;
+ host.innerHTML=Object.keys(QUALITY).map(key=>{
+  const meta=QUALITY[key];
+  return '<span class="legend-grade legend-'+meta.className+'">'+qualityIconSvg(key)+'<small>'+escapeHtml(meta.label.replace(' хід',''))+'</small></span>';
+ }).join('');
 }
 function moveButton(index,move,result){
   const meta=result?qualityLabel(result.quality):null,cls=meta?meta.className:'unrated',active=state.currentPly===index+1?'active':'';
@@ -1835,7 +1899,7 @@ function renderEngineLines(){
  if(!dom.engineBoardTools||!dom.engineLines)return;
  const active=state.analyzed||state.analyzing;dom.engineBoardTools.classList.remove('hidden');dom.showBestMoves.checked=state.showBestMoves;
  const lines=getVisibleCandidateLines().slice(0,engineLineCount()),fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen;
- dom.engineLinesStatus.textContent=lines.length?`${lines.length} кандидатні лінії · хід ${gameAtPly().turn()==='w'?'білих':'чорних'}`:(active?'Stockfish рахує цю позицію…':'Очікування розрахунку');
+ dom.engineLinesStatus.textContent=lichessState.active?'Підказки вимкнені під час онлайн-гри Lichess':(lines.length?`${lines.length} кандидатні лінії · хід ${gameAtPly().turn()==='w'?'білих':'чорних'}`:(active?'Stockfish рахує цю позицію…':'Підказки для локальної гри та аналізу'));
  dom.engineLines.classList.toggle('hidden',!state.showBestMoves||!lines.length);
  if(!lines.length){dom.engineLines.innerHTML='';return;}
  dom.engineLines.innerHTML=lines.map((x,i)=>{
@@ -2575,6 +2639,8 @@ function isBrilliantSacrifice(fen,uci,pv,afterMoverCp){
 }
 function classifyMove(loss,isBest,flags={}){
  if(flags.missedWin&&!isBest)return'miss';
+ if(flags.book)return'book';
+ if(flags.forced)return'forced';
  if(isBest&&flags.brilliant)return'brilliant';
  if(isBest&&flags.great)return'great';
  if(isBest)return'best';
@@ -2751,7 +2817,9 @@ async function runAnalysis() {
       // score (the opponent is to move) to compare from the mover's perspective.
       const beforeMoverCp=evalToCp(previous.score),afterMoverCp=-afterCp;
       const lossCp=Math.max(0,Math.round(beforeMoverCp-afterMoverCp)),isBest=previous.bestmove===playedUci;
-      const quality=classifyMove(lossCp,isBest,{missedWin:beforeMoverCp>=180&&afterMoverCp<=50,brilliant:isBest&&isBrilliantSacrifice(beforeFen,playedUci,previous.pv,afterMoverCp),great:isBest&&beforeMoverCp<=-250&&afterMoverCp>=-60});
+      const bookMove=isOpeningBookMove(beforeFen,playedUci,i);
+      const forcedMove=isForcedMove(beforeFen,playedUci);
+      const quality=classifyMove(lossCp,isBest,{book:bookMove,forced:forcedMove,missedWin:beforeMoverCp>=180&&afterMoverCp<=50,brilliant:isBest&&isBrilliantSacrifice(beforeFen,playedUci,previous.pv,afterMoverCp),great:isBest&&beforeMoverCp<=-250&&afterMoverCp>=-60});
       const side = move.color === 'w' ? 'white' : 'black';
       const bestLine = previous.pv?.length ? uciToSanForLine(beforeFen, previous.pv) : bestSan;
       const replyLine = after.pv?.length ? uciToSanForLine(afterFen, after.pv) : '';
@@ -2760,6 +2828,8 @@ async function runAnalysis() {
         san: move.san,
         side,
         quality,
+        bookMove,
+        forcedMove,
         lossCp: isBest ? 0 : lossCp,
         bestSan,
         bestLine,
@@ -2875,11 +2945,19 @@ function renderSelectedAnalysis() {
   const moveNumber = Math.ceil(state.currentPly / 2);
   const movePrefix = result.side === 'white' ? `${moveNumber}.` : `${moveNumber}...`;
   dom.selectedMoveTitle.textContent = `${movePrefix} ${result.san}`;
-  dom.analysisExplanation.textContent = explainMove(result);
+  dom.analysisExplanation.textContent = result.quality==='book'
+    ? 'Це теоретичний дебютний хід із відомої лінії. Позначка «Книга» означає теорію, а не те, що цей хід обов’язково є першим вибором Stockfish.'
+    : result.quality==='forced'
+      ? 'Це був єдиний легальний хід у позиції. Іншого дозволеного продовження не було.'
+      : explainMove(result);
   renderVisualExplanation(result);
-  dom.whyBad.textContent = ['brilliant','great','best','excellent','good'].includes(result.quality)
-    ? 'Рушій не знайшов великої тактичної втрати. Порівняй оцінку та продовження: навіть хороший хід не обов’язково є єдиним найкращим.'
-    : `Найкраща альтернатива — ${result.bestSan || 'інший хід'}. Порівняй ці два рішення: що атакує найкращий хід і яку відповідь отримав твій варіант?`;
+  dom.whyBad.textContent = result.quality==='book'
+    ? 'Цей хід належить до відомої дебютної теорії. «Книжковий» не означає «найкращий за Stockfish»: це окрема позначка теоретичної лінії.'
+    : result.quality==='forced'
+      ? 'У цій позиції був лише один легальний хід, тому вибір був вимушеним.'
+      : ['brilliant','great','best','excellent','good'].includes(result.quality)
+        ? 'Рушій не знайшов великої тактичної втрати. Порівняй оцінку та продовження: навіть хороший хід не обов’язково є єдиним найкращим.'
+        : `Найкраща альтернатива — ${result.bestSan || 'інший хід'}. Порівняй ці два рішення: що атакує найкращий хід і яку відповідь отримав твій варіант?`;
   dom.opponentReply.textContent = result.replyDetail || 'Немає даних про відповідь суперника.';
   dom.moveLesson.textContent = lessonForMove(result);
   dom.playedMove.textContent = result.san;
@@ -3257,6 +3335,7 @@ function lichessRenderStatus(){
   $('lichessOpponentLabel').textContent=lichessState.whiteName+' — '+lichessState.blackName;
   $('lichessResignBtn').disabled=!lichessState.active;
   $('lichessAnalyzeBtn').classList.toggle('hidden',lichessState.active||!lichessState.gameId);
+  if(dom.showBestMoves)dom.showBestMoves.disabled=lichessState.active;
 }
 function renderLichessBoard(){
   const board=$('lichessBoard');if(!board)return;
@@ -3366,7 +3445,6 @@ function setAppMode(mode){
   document.getElementById('trainingCard')?.classList.toggle('hidden',other);
   document.querySelector('.desktop-toolsbar')?.classList.toggle('hidden',other);
   document.querySelector('.mobile-tabs')?.classList.toggle('hidden',other);
-  dom.engineBoardTools?.classList.toggle('hidden',lichess);
   dom.duelPanel.classList.toggle('hidden',!duel);
   dom.lichessPanel.classList.toggle('hidden',!lichess);
   dom.analysisModeBtn.classList.toggle('is-active',!other);
@@ -3749,6 +3827,7 @@ duelDom.prev.addEventListener('click',()=>goDuelToPly(duelState.currentPly-1));
 duelDom.next.addEventListener('click',()=>goDuelToPly(duelState.currentPly+1));
 duelDom.toEnd.addEventListener('click',()=>goDuelToPly(duelState.moves.length));
 dom.showBestMoves.addEventListener('change',()=>{
+  if(lichessState.active){dom.showBestMoves.checked=false;showToast('Підказки Stockfish вимкнені під час партії Lichess.');return;}
   state.showBestMoves=dom.showBestMoves.checked;
   renderPosition();
   renderDuelView();
@@ -3862,6 +3941,7 @@ renderMoveList();
 updateNavigation();
 updatePlayControls();
 drawChart();
+renderQualityLegend();
 setEngineStatus(`Stockfish ${state.engineVersion.split('.')[0]}: завантаження 0%`, 'loading');
 const engineOpponentOption = dom.opponentMode.querySelector('option[value="engine"]');
 if (engineOpponentOption) engineOpponentOption.disabled = true;
