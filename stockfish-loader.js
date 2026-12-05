@@ -24,7 +24,7 @@ const ENGINE_FILES = {
 const params = new URL(self.location.href).searchParams;
 const requestedVersion = params.get('engine') || '19.0.1';
 const selected = ENGINE_FILES[requestedVersion];
-const ASSET_CACHE = 'sf2-stockfish-assets-v2';
+const ASSET_CACHE = 'sf2-stockfish-assets-v3';
 
 let engineWorker = null;
 let pendingCommands = [];
