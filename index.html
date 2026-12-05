@@ -1845,6 +1845,7 @@ function renderEngineLines(){
  }).join('');
 }
 async function refreshBestMovesForPosition(){
+  if(lichessState.active)return;
   if(!state.showBestMoves||state.analyzing||state.aiThinking)return;
   if(!dom.duelPanel.classList.contains('hidden'))return;
   if(state.liveSearchTask){state.pendingBestMoveRefresh=true;return state.liveSearchTask;}
@@ -3301,14 +3302,16 @@ async function lichessBoardClick(event){
       const promotion=move.promotion?'q':'';
       const uci=move.from+move.to+promotion;
       lichessState.pendingMove=true;renderLichessBoard();
+      let accepted=false;
       try{
         await lichessFetch('/api/board/game/'+encodeURIComponent(lichessState.gameId)+'/move/'+uci,{method:'POST'});
-        lichessState.selected=null;
+        accepted=true;lichessState.selected=null;
       }catch(error){
         lichessState.selected=null;
         showToast(error.message||'Lichess не прийняв хід',5000);
       }finally{
-        lichessState.pendingMove=false;renderLichessBoard();
+        if(!accepted)lichessState.pendingMove=false;
+        renderLichessBoard();
       }
       return;
     }
@@ -3353,6 +3356,8 @@ function lichessDisconnect(){
 
 function setAppMode(mode){
   const duel=mode==='duel',lichess=mode==='lichess',other=duel||lichess;
+  if(lichess&&state.analyzing)cancelAnalysis();
+  if(lichess&&state.activeSearch&&!state.analyzing)state.engine?.postMessage('stop');
   if(!duel&&duelState.running){duelState.running=false;if(state.activeSearch)state.engine?.postMessage('stop');}
   document.querySelector('.welcome-row')?.classList.toggle('hidden',other);
   document.getElementById('gameMeta')?.classList.toggle('hidden',other);
