@@ -2,7 +2,7 @@
    App shell and local Stockfish assets only.
    No Response.clone() is used in the fetch handler.
 */
-const SHELL_CACHE = 'chess-inspector-shell-v12';
+const SHELL_CACHE = 'chess-inspector-shell-v13';
 const ASSET_CACHE = 'sf2-stockfish-assets-v2';
 
 const SHELL_FILES = [
