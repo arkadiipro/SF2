@@ -3265,6 +3265,8 @@ function lichessStartGame(meta){
   lichessState.moves=[];lichessState.lastMove=null;lichessState.selected=null;lichessState.pendingMove=false;
   lichessState.chess=new Chess();
   lichessState.whiteName='Білі';lichessState.blackName='Чорні';
+  lichessRenderStatus();
+  renderLichessBoard();
   $('lichessOpponentLabel').textContent='Підключення до партії…';
   $('lichessOpenGameLink').href='https://lichess.org/'+meta.id;
   $('lichessAnalyzeBtn').classList.add('hidden');
@@ -3336,6 +3338,9 @@ function lichessRenderStatus(){
   $('lichessResignBtn').disabled=!lichessState.active;
   $('lichessAnalyzeBtn').classList.toggle('hidden',lichessState.active||!lichessState.gameId);
   if(dom.showBestMoves)dom.showBestMoves.disabled=lichessState.active;
+  if(dom.engineLinesStatus)dom.engineLinesStatus.textContent=lichessState.active
+    ?'Підказки вимкнені під час онлайн-партії Lichess'
+    :(lichessState.gameId?'Партію завершено — тепер можна аналізувати':'Підказки для локальної гри та післяматчевого аналізу');
 }
 function renderLichessBoard(){
   const board=$('lichessBoard');if(!board)return;
