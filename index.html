@@ -796,7 +796,7 @@ body{background:#302e2b}
         <div class="engine-board-tools" id="engineBoardTools"><label class="engine-lines-toggle"><input id="showBestMoves" type="checkbox" checked><span>Показувати найкращі ходи</span></label><span class="engine-lines-status" id="engineLinesStatus">Стрілки з’являться після аналізу</span></div></nav>
       <section class="desktop-toolsbar" id="desktopToolsbar" aria-label="Інструменти аналізу">
         <div class="desktop-engine-card" id="desktopEngineCard"><span class="desktop-engine-indicator" id="desktopEngineDot"></span><div class="desktop-engine-copy"><small>ЛОКАЛЬНИЙ РУШІЙ</small><strong id="desktopEngineStatus">Stockfish: завантаження…</strong></div><button class="desktop-tool-button" id="retryEngineBtn" type="button">Перезапустити</button></div>
-        <div class="desktop-depth-control"><label for="desktopDepthSelect">Глибина</label><select id="desktopDepthSelect"><option value="10">10 · швидко</option><option value="12">12 · збалансовано</option><option value="14">14 · точно</option><option value="16" selected>16 · рекомендовано</option><option value="18">18 · глибоко</option><option value="20">20 · дуже глибоко</option><option value="22">22 · максимум</option></select></div>
+        <div class="desktop-depth-control"><label for="desktopDepthSelect">Глибина</label><select id="desktopDepthSelect"><option value="10">10 · швидко</option><option value="12">12 · збалансовано</option><option value="14">14 · точно</option><option value="16">16 · детально</option><option value="18">18 · глибоко</option><option value="20" selected>20 · рекомендовано</option><option value="22">22 · максимум</option></select></div>
         <div class="desktop-import-actions"><button class="desktop-tool-button desktop-import-primary" id="desktopChessImportBtn" type="button">♟ Імпорт Chess.com / Lichess</button><button class="desktop-tool-button" id="desktopPgnImportBtn" type="button">＋ PGN-файл</button></div>
       </section>
       <section class="welcome-row">
@@ -918,7 +918,7 @@ body{background:#302e2b}
           </div>
           <div class="analysis-settings">
             <div class="setting-row"><label for="engineVersionSelect">Версія Stockfish</label><select id="engineVersionSelect"><option value="19.0.1">Stockfish 19 · найновіший</option><option value="18.0.8">Stockfish 18</option><option value="17.1.0">Stockfish 17</option></select></div>
-            <div class="setting-row" style="margin-top:9px"><label for="depthSelect">Глибина аналізу</label><select id="depthSelect"><option value="10">10 — швидко</option><option value="12">12 — збалансовано</option><option value="14">14 — точно</option><option value="16" selected>16 — рекомендовано для ПК</option><option value="18">18 — глибоко</option><option value="20">20 — дуже глибоко</option><option value="22">22 — максимум</option></select></div>
+            <div class="setting-row" style="margin-top:9px"><label for="depthSelect">Глибина аналізу</label><select id="depthSelect"><option value="10">10 — швидко</option><option value="12">12 — збалансовано</option><option value="14">14 — точно</option><option value="16">16 — детально</option><option value="18">18 — глибоко</option><option value="20" selected>20 — рекомендовано для ПК</option><option value="22">22 — максимум</option></select></div>
             <div class="setting-note" id="engineLocalNote">Усі версії запускаються локально з твого репозиторію. Для кожної потрібні свої файли .js і .wasm у корені. Першою завантажується тільки вибрана версія.</div>
             <button class="button button-accent button-full" id="reanalyzeBtn" type="button" disabled>Запустити аналіз</button>
           </div>
@@ -933,7 +933,7 @@ body{background:#302e2b}
         <div class="duel-controls">
           <label class="duel-level-control">Рівень білих <span><b id="duelWhiteLevelValue">15</b> / 20</span><input id="duelWhiteLevel" type="range" min="1" max="20" step="1" value="15"></label>
           <label class="duel-level-control">Рівень чорних <span><b id="duelBlackLevelValue">15</b> / 20</span><input id="duelBlackLevel" type="range" min="1" max="20" step="1" value="15"></label>
-          <label>Глибина пошуку <select id="duelDepth"><option value="6">6 — швидко</option><option value="8" selected>8 — стандарт</option><option value="10">10 — детальніше</option><option value="12">12 — глибоко</option></select></label>
+          <label>Глибина пошуку <select id="duelDepth"><option value="8">8 — швидко</option><option value="10">10 — стандарт</option><option value="12">12 — нормально</option><option value="14">14 — глибше</option><option value="16">16 — точно</option><option value="18">18 — дуже глибоко</option><option value="20">20 — максимум</option><option value="22">22 — найглибше</option></select></label>
           <label>Швидкість <select id="duelDelay"><option value="250">Швидко</option><option value="700" selected>Нормально</option><option value="1400">Повільно</option></select></label>
           <button class="button button-accent" id="duelGenerateBtn" type="button">▶ Генерувати партію</button>
           <button class="button button-outline" id="duelPauseBtn" type="button" disabled>Пауза</button>
@@ -1136,6 +1136,9 @@ const duelState = {
   running: false, busy: false, done: false, runId: 0,
   bestCandidates: new Map(),
   lastFirstMove: null,
+  maxPlies: 160,
+  sampleGeneration: false,
+  autoImportOnFinish: false,
 };
 
 const PIECES = {
@@ -1545,9 +1548,9 @@ function getVisibleCandidateLines(){
   const fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen||DEFAULT_FEN;
   const e=state.evaluations[state.currentPly];
   const c=Array.isArray(e?.candidates)?e.candidates:[];
-  if(c.length)return c.slice(0,3).filter(x=>x&&(x.pv?.length||x.bestmove));
+  if(c.length)return c.slice(0,engineLineCount()).filter(x=>x&&(x.pv?.length||x.bestmove));
   if(e?.pv?.length||e?.bestmove)return[{pv:e.pv||[e.bestmove],score:e.score}];
-  return (state.liveCandidates.get(fen)||[]).slice(0,3);
+  return (state.liveCandidates.get(fen)||[]).slice(0,engineLineCount());
 }
 function renderEngineArrowSvg(lines){
  if(!state.showBestMoves||!lines?.length)return'';
@@ -1589,7 +1592,7 @@ async function refreshBestMovesForPosition(){
     try{
       await ensureEngine();
       if(requestId!==state.bestMoveRequestId||!state.showBestMoves||state.analyzing||state.aiThinking)return;
-      const depth=Math.min(12,Math.max(8,Number(dom.depthSelect.value)||10));
+      const depth=Math.min(window.innerWidth>760?16:12,Math.max(8,Number(dom.depthSelect.value)||10));
       state.engine?.postMessage('setoption name Skill Level value 20');
       const result=await engineSearch(fen,depth);
       if(requestId!==state.bestMoveRequestId||!state.showBestMoves)return;
@@ -2918,7 +2921,7 @@ async function runDuelLoop(){
     if(state.liveSearchTask)await state.liveSearchTask.catch(()=>{});
     if(state.activeSearch)throw new Error('Рушій ще завершує попередній розрахунок.');
     await ensureEngine();
-    while(duelState.running&&duelState.runId===runId&&duelState.moves.length<160){
+    while(duelState.running&&duelState.runId===runId&&duelState.moves.length<(duelState.maxPlies||160)){
       const fen=duelState.fens[duelState.moves.length]||DEFAULT_FEN;
       const position=new Chess();position.load(fen);
       if(position.isGameOver()){duelState.done=true;break;}
@@ -2938,13 +2941,13 @@ async function runDuelLoop(){
       duelState.details.push(explainDuelMove(fen,{...search,bestmove:uci},move,side));
       duelState.currentPly=duelState.moves.length;
       if(position.isGameOver())duelState.done=true;
-      if(duelState.moves.length>=160)duelState.done=true;
+      if(duelState.moves.length>=(duelState.maxPlies||160))duelState.done=true;
       renderDuelView();
       if(duelState.done)break;
-      const delay=Number(duelDom.delay.value)||700;
-      if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+      const delay=Number(duelDom.delay.value);
+      if(Number.isFinite(delay)&&delay>0)await new Promise(resolve=>setTimeout(resolve,delay));
     }
-    if(duelState.moves.length>=160)duelDom.status.textContent='Досягнуто ліміту 160 півходів. Можна переглядати партію.';
+    if(duelState.moves.length>=(duelState.maxPlies||160))duelDom.status.textContent='Досягнуто ліміту партії. Можна переглядати ходи або відкрити аналіз.';
     else if(duelState.done)duelDom.status.textContent='Партію завершено. Можна переглядати ходи або відкрити аналіз.';
   }catch(error){
     console.error('Stockfish self-play:',error);
@@ -2953,6 +2956,18 @@ async function runDuelLoop(){
   }finally{
     if(duelState.runId===runId){
       duelState.busy=false;duelState.running=false;renderDuelView();
+      if(duelState.autoImportOnFinish&&duelState.done&&duelState.moves.length>=20){
+        duelState.autoImportOnFinish=false;duelState.sampleGeneration=false;duelState.maxPlies=160;
+        const samplePgn=buildDuelPgn();
+        setAppMode('analysis');
+        importPgn(samplePgn);
+        dom.depthSelect.value='22';if(dom.desktopDepthSelect)dom.desktopDepthSelect.value='22';
+        showToast('Нову партію Stockfish створено на глибині 22. Тепер її можна аналізувати.');
+        dom.loadSampleBtn.disabled=false;dom.loadSampleBtn.textContent='Приклад Stockfish';
+      }else if(duelState.sampleGeneration){
+        duelState.sampleGeneration=false;duelState.autoImportOnFinish=false;duelState.maxPlies=160;
+        dom.loadSampleBtn.disabled=false;dom.loadSampleBtn.textContent='Приклад Stockfish';
+      }
     }
   }
 }
@@ -2960,9 +2975,32 @@ async function runDuelLoop(){
 function generateDuelGame(){
   if(duelState.busy){showToast('Спочатку постав автогру на паузу.');return;}
   if(state.analyzing||state.aiThinking||state.activeSearch){showToast('Спочатку заверши поточний аналіз.');return;}
+  if(!duelState.sampleGeneration)duelState.maxPlies=160;
   duelState.runId++;duelState.moves=[];duelState.fens=[DEFAULT_FEN];duelState.details=[];duelState.bestCandidates.clear();
   duelState.currentPly=0;duelState.done=false;duelState.running=true;
   renderDuelView();runDuelLoop();
+}
+
+async function generateStockfishExample(){
+ if(duelState.busy||state.analyzing||state.aiThinking||(state.activeSearch&&!state.liveSearchTask)){showToast('Спочатку заверши поточний аналіз або партію.');return;}
+ dom.loadSampleBtn.disabled=true;dom.loadSampleBtn.textContent='Готую Stockfish…';
+ try{
+  setAppMode('duel');
+  if(state.liveSearchTask)await state.liveSearchTask.catch(()=>{});
+  if(state.activeSearch)throw new Error('Рушій ще завершує попередній розрахунок. Спробуй ще раз.');
+  await ensureEngine();
+  duelDom.whiteLevel.value='20';duelDom.blackLevel.value='20';
+  duelDom.whiteLevelValue.textContent='20';duelDom.blackLevelValue.textContent='20';
+  duelDom.depth.value='22';duelDom.delay.value='0';
+  duelState.sampleGeneration=true;duelState.autoImportOnFinish=true;duelState.maxPlies=48;
+  generateDuelGame();
+  duelDom.status.textContent='Створюю нову партію Stockfish · рівень 20 · глибина 22…';
+  dom.loadSampleBtn.textContent='Генерую приклад…';
+ }catch(error){
+  duelState.sampleGeneration=false;duelState.autoImportOnFinish=false;duelState.maxPlies=160;
+  dom.loadSampleBtn.disabled=false;dom.loadSampleBtn.textContent='Приклад Stockfish';
+  showToast(error.message||'Не вдалося створити приклад Stockfish.',5000);
+ }
 }
 
 function toggleDuelPause(){
@@ -2994,6 +3032,7 @@ dom.desktopPgnImportBtn?.addEventListener('click',()=>dom.fileInput.click());
 dom.desktopChessImportBtn?.addEventListener('click',()=>{openPgnModal();dom.gameLinkInput.focus();});
 dom.desktopDepthSelect?.addEventListener('change',()=>{dom.depthSelect.value=dom.desktopDepthSelect.value;});
 dom.depthSelect.addEventListener('change',()=>{if(dom.desktopDepthSelect)dom.desktopDepthSelect.value=dom.depthSelect.value;});
+dom.depthSelect.addEventListener('change',()=>{if(dom.desktopDepthSelect)dom.desktopDepthSelect.value=dom.depthSelect.value;});
 dom.retryEngineBtn?.addEventListener('click',async()=>{
  if(state.analyzing||state.aiThinking||state.activeSearch){showToast('Спочатку заверши поточний аналіз або хід.');return;}
  dom.retryEngineBtn.disabled=true;dom.retryEngineBtn.textContent='Запуск…';
@@ -3017,10 +3056,8 @@ dom.newGameBtn.addEventListener('click', () => {
   if (state.opponent === 'engine' && state.humanColor === 'b') requestEngineMove();
   showToast('Нова гра готова. Білі ходять першими.');
 });
-dom.loadSampleBtn.addEventListener('click', () => {
-  try { importPgn(SAMPLE_PGN); }
-  catch (error) { showToast(error.message, 4500); }
-});
+dom.loadSampleBtn.textContent='Приклад Stockfish';
+dom.loadSampleBtn.addEventListener('click',generateStockfishExample);
 dom.pastePgnBtn.addEventListener('click', () => openPgnModal());
 dom.closePgnModal.addEventListener('click', closePgnModal);
 dom.pgnModal.addEventListener('click', (event) => { if (event.target === dom.pgnModal) closePgnModal(); });
@@ -3091,6 +3128,7 @@ dom.promotionModal.querySelectorAll('[data-promotion]').forEach((button) => {
   });
 });
 if(window.innerWidth<=760)dom.depthSelect.value='10';
+else dom.depthSelect.value='20';
 if(dom.desktopDepthSelect)dom.desktopDepthSelect.value=dom.depthSelect.value;
 const AVAILABLE_ENGINE_VERSIONS = ['19.0.1', '18.0.8', '17.1.0'];
 const savedEngineVersion = localStorage.getItem('ci-engine-version');
