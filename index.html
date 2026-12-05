@@ -905,6 +905,56 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
 @media(max-width:760px){.settings-modal{padding:14px;max-height:92vh}.settings-open-label{display:none}}
 @media(max-width:410px){.settings-footer{align-items:flex-start;flex-direction:column}.settings-footer .button{width:100%}}
 
+
+/* Lichess embedded board */
+.lichess-panel{display:flex;flex-direction:column;gap:14px;margin:14px 0 20px}
+.lichess-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px}
+.lichess-intro h2{font-size:19px;margin:5px 0}
+.lichess-intro p{max-width:660px;color:var(--muted);font-size:10px;line-height:1.55;margin:5px 0 0}
+.lichess-status-pill{background:rgba(119,169,231,.1);border:1px solid rgba(119,169,231,.16);border-radius:20px;padding:7px 10px;color:#a9c9f3;font-size:9px;font-weight:900;white-space:nowrap}
+.lichess-connect{padding:18px 20px}
+.lichess-connect-copy h3{font-size:16px;margin:5px 0}
+.lichess-connect-copy p{max-width:720px;font-size:10px;line-height:1.55;color:var(--muted);margin:5px 0}
+.lichess-connect-copy a,.lichess-external-link{font-size:10px;color:#90bcf7;text-decoration:none;font-weight:900}
+.lichess-token-row{display:flex;gap:9px;margin:13px 0 9px}
+.lichess-token-row input{flex:1;min-width:0;background:#0b1424;border:1px solid var(--line);border-radius:9px;color:#e6effc;padding:10px 12px;font-size:11px}
+.lichess-game-layout{display:grid;grid-template-columns:minmax(360px,1fr) minmax(270px,350px);gap:14px;align-items:start}
+.lichess-board-card{padding:16px;min-width:0}
+.lichess-board-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 2px 13px}
+.lichess-board-top>div{display:flex;flex-direction:column;gap:4px}
+.lichess-board-top strong{font-size:13px}
+.lichess-board-top>span{font-size:9px;color:var(--muted)}
+.lichess-board-frame{width:min(100%,680px);margin:0 auto}
+.lichess-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border:5px solid #22314a;border-radius:7px;overflow:hidden;position:relative}
+.lichess-board .square{min-width:0;min-height:0}
+.lichess-board .square:disabled{opacity:1;cursor:default}
+.lichess-board .piece-art{width:84%;height:84%}
+.lichess-board .glyph-piece{font-size:clamp(28px,5.2vw,62px)}
+.lichess-board .coord{font-size:9px}
+.lichess-clock-row{display:flex;justify-content:space-between;gap:10px;padding:12px 2px 1px}
+.lichess-clock-row>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;border:1px solid var(--line);border-radius:9px;background:rgba(8,17,30,.35);padding:8px 11px;flex:1}
+.lichess-clock-row small{font-size:9px;color:var(--muted)}
+.lichess-clock-row strong{font-size:14px;font-variant-numeric:tabular-nums}
+.lichess-controls{display:flex;flex-direction:column;gap:11px;min-width:0}
+.lichess-account-card,.lichess-play-card,.lichess-moves-card{padding:14px}
+.lichess-account-card{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.lichess-account-card>div{display:flex;flex-direction:column;gap:4px}
+.lichess-account-card small{font-size:8px;color:var(--muted-2);letter-spacing:1px}
+.lichess-account-card strong{font-size:12px}
+.lichess-play-card{display:flex;flex-direction:column;gap:9px}
+.lichess-play-card>label{font-size:10px;color:#c4d2e8;font-weight:800}
+.lichess-play-card select{width:100%;background:#18253b;border:1px solid var(--line);border-radius:8px;color:#d9e5f6;padding:8px;font-size:10px}
+.lichess-moves-heading{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.lichess-moves-heading span{font-size:9px;color:var(--muted)}
+.lichess-moves-list{max-height:240px;overflow:auto;padding-top:9px;color:#c7d6eb;font-size:10px;line-height:1.8;word-break:break-word}
+.lichess-action-row{display:flex;gap:8px}
+.lichess-action-row .button{flex:1}
+.lichess-external-link{align-self:flex-start;padding:3px 2px}
+.lichess-board .square.legal-target::after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:rgba(14,31,46,.3);pointer-events:none}
+.lichess-board .square.legal-capture::after{content:"";position:absolute;inset:5%;border:4px solid rgba(14,31,46,.36);border-radius:50%;pointer-events:none}
+@media(max-width:850px){.lichess-game-layout{grid-template-columns:minmax(0,1fr)}.lichess-board-frame{width:min(100%,560px)}.lichess-controls{display:grid;grid-template-columns:1fr 1fr}.lichess-moves-card,.lichess-action-row,.lichess-external-link{grid-column:1/-1}}
+@media(max-width:760px){.lichess-intro{align-items:flex-start;flex-direction:column;padding:15px}.lichess-connect{padding:15px}.lichess-token-row{flex-direction:column}.lichess-board-card{padding:10px}.lichess-board{border-width:4px}.lichess-controls{grid-template-columns:1fr}.lichess-moves-card,.lichess-action-row,.lichess-external-link{grid-column:1}.lichess-clock-row>div{padding:7px}.lichess-clock-row strong{font-size:12px}}
+
 </style></style>
 </head>
 <body>
@@ -928,7 +978,34 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
       <nav class="mode-nav" aria-label="Режими">
         <button class="mode-tab is-active" id="analysisModeBtn" type="button">Аналіз партії</button>
         <button class="mode-tab" id="duelModeBtn" type="button">♟ Stockfish vs Stockfish</button>
+        <button class="mode-tab" id="lichessModeBtn" type="button">♟ Lichess</button>
         <div class="engine-board-tools" id="engineBoardTools"><label class="engine-lines-toggle"><input id="showBestMoves" type="checkbox" checked><span>Показувати найкращі ходи</span></label><span class="engine-lines-status" id="engineLinesStatus">Стрілки з’являться після аналізу</span></div></nav>
+
+      <section class="lichess-panel hidden" id="lichessPanel">
+        <div class="lichess-intro card">
+          <div><span class="panel-kicker">ONLINE CHESS · OFFICIAL BOARD API</span><h2>Грай на Lichess із Chess Inspector</h2><p>Підключи акаунт, знайди суперника та грай прямо на цій дошці. Після завершення партії її можна розібрати Stockfish.</p></div>
+          <span class="lichess-status-pill" id="lichessStatusText">Не підключено</span>
+        </div>
+        <div class="lichess-connect card" id="lichessConnectCard">
+          <div class="lichess-connect-copy"><span class="panel-kicker">ПІДКЛЮЧЕННЯ АКАУНТА</span><h3>Токен Lichess</h3><p>Створи персональний токен лише з дозволом <b>Play games with the Board API · board:play</b>. Не додавай адміністративні чи зайві дозволи.</p><a href="https://lichess.org/account/oauth/token" target="_blank" rel="noopener noreferrer">Створити токен у Lichess ↗</a></div>
+          <div class="lichess-token-row"><input id="lichessTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="Встав токен Lichess"><button class="button button-accent" id="lichessConnectBtn" type="button">Підключити</button></div>
+          <small class="settings-note">Токен зберігається лише в sessionStorage цієї вкладки. Він не записується в GitHub чи на сервер Chess Inspector. Натисни «Від’єднати», щоб прибрати його.</small>
+        </div>
+        <div class="lichess-game-layout hidden" id="lichessGameLayout">
+          <div class="lichess-board-card card">
+            <div class="lichess-board-top"><div><span class="panel-kicker">ПОТОЧНА ПАРТІЯ</span><strong id="lichessOpponentLabel">Очікування суперника</strong></div><span id="lichessGameStateLabel">Не в грі</span></div>
+            <div class="lichess-board-frame"><div class="lichess-board" id="lichessBoard" aria-label="Шахова дошка Lichess"></div></div>
+            <div class="lichess-clock-row"><div><small>Білі</small><strong id="lichessWhiteClock">10:00</strong></div><div><small>Чорні</small><strong id="lichessBlackClock">10:00</strong></div></div>
+          </div>
+          <aside class="lichess-controls">
+            <div class="lichess-account-card card"><div><small>ПІДКЛЮЧЕНО ЯК</small><strong id="lichessAccountName">—</strong></div><button class="text-button" id="lichessDisconnectBtn" type="button">Від’єднати</button></div>
+            <div class="lichess-play-card card"><span class="panel-kicker">ПОШУК СУПЕРНИКА</span><label for="lichessTimeControl">Контроль часу</label><select id="lichessTimeControl"><option value="10|5" selected>10 + 5 · Rapid</option><option value="15|10">15 + 10 · Rapid</option><option value="20|0">20 + 0 · Classical</option></select><button class="button button-accent button-full" id="lichessFindBtn" type="button">Знайти суперника</button><button class="button button-quiet button-full hidden" id="lichessCancelFindBtn" type="button">Скасувати пошук</button><p class="settings-note" id="lichessHelpText">Звичайна casual-партія через офіційний Board API.</p></div>
+            <div class="lichess-moves-card card"><div class="lichess-moves-heading"><strong>Ходи</strong><span id="lichessMoveCount">0</span></div><div class="lichess-moves-list" id="lichessMovesList">Ходи з’являться після початку партії.</div></div>
+            <div class="lichess-action-row"><button class="button button-outline" id="lichessResignBtn" type="button" disabled>Здатися</button><button class="button button-accent hidden" id="lichessAnalyzeBtn" type="button">Розібрати Stockfish</button></div>
+            <a class="lichess-external-link" id="lichessOpenGameLink" href="https://lichess.org" target="_blank" rel="noopener noreferrer">Відкрити Lichess ↗</a>
+          </aside>
+        </div>
+      </section>
       <section class="desktop-toolsbar" id="desktopToolsbar" aria-label="Інструменти аналізу">
         <div class="desktop-engine-card" id="desktopEngineCard"><span class="desktop-engine-indicator" id="desktopEngineDot"></span><div class="desktop-engine-copy"><small>ЛОКАЛЬНИЙ РУШІЙ</small><strong id="desktopEngineStatus">Stockfish: завантаження…</strong></div><button class="desktop-tool-button" id="retryEngineBtn" type="button">Перезапустити</button></div>
         <div class="desktop-depth-control"><label for="desktopDepthSelect">Глибина</label><select id="desktopDepthSelect"><option value="10">10 · швидко</option><option value="12">12 · збалансовано</option><option value="14">14 · точно</option><option value="16">16 · детально</option><option value="18">18 · глибоко</option><option value="20" selected>20 · рекомендовано</option><option value="22">22 · максимум</option></select></div>
@@ -1220,6 +1297,7 @@ const dom = {
   gameLinkInput: $('gameLinkInput'), chessComUserInput: $('chessComUserInput'), importLinkBtn: $('importLinkBtn'), linkImportHint: $('linkImportHint'),
   closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'), restorePgnBtn: $('restorePgnBtn'),
   analysisModeBtn: $('analysisModeBtn'), duelModeBtn: $('duelModeBtn'), duelPanel: $('duelPanel'),
+  lichessModeBtn: $('lichessModeBtn'), lichessPanel: $('lichessPanel'),
   settingsModal: $('settingsModal'), settingsOpenBtn: $('settingsOpenBtn'), settingsCloseBtn: $('settingsCloseBtn'), settingsDoneBtn: $('settingsDoneBtn'),
   hashMemoryRange: $('hashMemoryRange'), hashMemoryValue: $('hashMemoryValue'), multiPvSelect: $('multiPvSelect'),
   boardThemeSelect: $('boardThemeSelect'), pieceStyleSelect: $('pieceStyleSelect'),
@@ -1319,6 +1397,15 @@ state.settings = {
 };
 document.body.dataset.boardTheme = state.settings.boardTheme;
 document.body.dataset.pieceStyle = state.settings.pieceStyle;
+
+
+const lichessState = {
+  token:'', me:null, connected:false, searching:false, active:false,
+  gameId:'', color:'white', initialFen:'startpos', chess:null, moves:[],
+  whiteTime:600000, blackTime:600000, status:'', eventAbort:null,
+  gameAbort:null, seekAbort:null, pendingMove:false, lastMove:null,
+  selected:null, whiteName:'Білі', blackName:'Чорні'
+};
 
 const PIECES = {
   wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙',
