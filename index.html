@@ -2683,6 +2683,7 @@ function exitTraining() {
 }
 
 async function runAnalysis() {
+  if(lichessState.active){showToast('Під час активної партії Lichess Stockfish-підказки вимкнені за правилами Fair Play. Після гри можна аналізувати партію.');return;}
   if (!state.moves.length || state.analyzing) return;
   const thisRun = ++state.runId;
   const depth = Number(dom.depthSelect.value);
@@ -3028,21 +3029,346 @@ function applyCiSettings(){
 function openCiSettings(){applyCiSettings();dom.settingsModal.classList.remove('hidden');}
 function closeCiSettings(){dom.settingsModal.classList.add('hidden');}
 
-function setAppMode(mode){
-  const duel=mode==='duel';
-  if(!duel && duelState.running){
-    duelState.running=false;
-    if(state.activeSearch)state.engine?.postMessage('stop');
+
+function lichessSetStatus(message){
+  const pill=$('lichessStatusText');
+  if(pill)pill.textContent=message;
+  const help=$('lichessHelpText');
+  if(help)help.textContent=message;
+}
+function lichessHeaders(extra){
+  const headers=Object.assign({},extra||{});
+  headers.Authorization='Bearer '+lichessState.token;
+  return headers;
+}
+async function lichessFetch(path,options){
+  const opts=Object.assign({},options||{});
+  opts.headers=lichessHeaders(opts.headers);
+  const response=await fetch('https://lichess.org'+path,opts);
+  if(!response.ok){
+    const detail=await response.text().catch(()=> '');
+    throw new Error('Lichess API '+response.status+': '+(detail||response.statusText).slice(0,180));
   }
-  document.querySelector('.welcome-row')?.classList.toggle('hidden',duel);
-  document.getElementById('gameMeta')?.classList.toggle('hidden',duel);
-  document.querySelector('.workspace')?.classList.toggle('hidden',duel);
-  document.getElementById('bottomGrid')?.classList.toggle('hidden',duel);
-  document.getElementById('trainingCard')?.classList.toggle('hidden',duel);
+  return response;
+}
+async function lichessReadNdjson(response,handler,signal){
+  if(!response.body)return;
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer='';
+  while(true){
+    if(signal&&signal.aborted)break;
+    const part=await reader.read();
+    if(part.done)break;
+    buffer+=decoder.decode(part.value,{stream:true});
+    let split;
+    while((split=buffer.indexOf('\n'))>=0){
+      const line=buffer.slice(0,split).trim();
+      buffer=buffer.slice(split+1);
+      if(!line)continue;
+      try{handler(JSON.parse(line));}
+      catch(error){console.warn('Lichess stream event:',error);}
+    }
+  }
+  buffer+=decoder.decode();
+  if(buffer.trim()){
+    try{handler(JSON.parse(buffer.trim()));}catch(_){}
+  }
+}
+async function lichessOpenStream(path,handler,controller){
+  const response=await lichessFetch(path,{signal:controller.signal,headers:{Accept:'application/x-ndjson'}});
+  await lichessReadNdjson(response,handler,controller.signal);
+}
+async function lichessConnect(token,fromSession){
+  const clean=String(token||'').trim();
+  if(!clean){showToast('Встав токен Lichess.');return;}
+  const button=$('lichessConnectBtn');
+  button.disabled=true;button.textContent='Перевірка…';
+  lichessState.token=clean;
+  try{
+    const response=await lichessFetch('/api/account');
+    const me=await response.json();
+    if(!me||!me.username)throw new Error('Lichess не повернув профіль акаунта.');
+    lichessState.me=me;lichessState.connected=true;
+    try{sessionStorage.setItem('ci-lichess-token',clean);}catch(_){}
+    $('lichessAccountName').textContent=me.username;
+    $('lichessConnectCard').classList.add('hidden');
+    $('lichessGameLayout').classList.remove('hidden');
+    $('lichessTokenInput').value='';
+    lichessSetStatus('Підключено як '+me.username);
+    lichessStartEventStream();
+    renderLichessBoard();
+    if(!fromSession)showToast('Lichess підключено як '+me.username);
+  }catch(error){
+    lichessState.token='';lichessState.me=null;lichessState.connected=false;
+    try{sessionStorage.removeItem('ci-lichess-token');}catch(_){}
+    lichessSetStatus('Не вдалося підключитися');
+    showToast(error.message||'Помилка підключення Lichess',5500);
+  }finally{
+    button.disabled=false;button.textContent='Підключити';
+  }
+}
+function lichessStartEventStream(){
+  if(lichessState.eventAbort)lichessState.eventAbort.abort();
+  const controller=new AbortController();
+  lichessState.eventAbort=controller;
+  void lichessOpenStream('/api/stream/event',message=>{
+    if(message.type==='gameStart'&&message.game&&message.game.id){
+      if(lichessState.seekAbort)lichessState.seekAbort.abort();
+      lichessState.searching=false;
+      $('lichessFindBtn').classList.remove('hidden');
+      $('lichessCancelFindBtn').classList.add('hidden');
+      lichessStartGame(message.game);
+    }
+    if(message.type==='gameFinish'&&message.game&&message.game.id===lichessState.gameId){
+      lichessState.active=false;
+      lichessState.status=message.game.status||'finished';
+      lichessRenderStatus();
+    }
+  },controller).catch(error=>{
+    if(error.name!=='AbortError'&&lichessState.connected){
+      lichessSetStatus('Потік Lichess перервано — перевір з’єднання');
+      console.warn('Lichess event stream:',error);
+    }
+  });
+}
+async function lichessFindGame(){
+  if(!lichessState.connected){showToast('Спочатку підключи акаунт Lichess.');return;}
+  if(lichessState.active){showToast('Спочатку заверши поточну партію.');return;}
+  const parts=$('lichessTimeControl').value.split('|').map(Number);
+  const time=parts[0],increment=parts[1];
+  if(lichessState.seekAbort)lichessState.seekAbort.abort();
+  const controller=new AbortController();
+  lichessState.seekAbort=controller;lichessState.searching=true;
+  $('lichessFindBtn').classList.add('hidden');
+  $('lichessCancelFindBtn').classList.remove('hidden');
+  lichessSetStatus('Шукаю суперника…');
+  try{
+    const body=new URLSearchParams();
+    body.set('rated','false');body.set('time',String(time));
+    body.set('increment',String(increment));body.set('variant','standard');body.set('color','random');
+    const response=await lichessFetch('/api/board/seek',{
+      method:'POST',body:body,signal:controller.signal,
+      headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/x-ndjson'}
+    });
+    await lichessReadNdjson(response,()=>{},controller.signal);
+    if(!controller.signal.aborted&&lichessState.searching){
+      lichessState.searching=false;
+      $('lichessFindBtn').classList.remove('hidden');
+      $('lichessCancelFindBtn').classList.add('hidden');
+      lichessSetStatus('Пошук завершився. Спробуй ще раз.');
+    }
+  }catch(error){
+    if(error.name!=='AbortError'){
+      lichessState.searching=false;
+      $('lichessFindBtn').classList.remove('hidden');
+      $('lichessCancelFindBtn').classList.add('hidden');
+      lichessSetStatus('Не вдалося знайти гру');
+      showToast(error.message||'Помилка пошуку Lichess',5500);
+    }
+  }
+}
+function lichessCancelSeek(){
+  if(lichessState.seekAbort)lichessState.seekAbort.abort();
+  lichessState.seekAbort=null;lichessState.searching=false;
+  $('lichessFindBtn').classList.remove('hidden');
+  $('lichessCancelFindBtn').classList.add('hidden');
+  lichessSetStatus('Пошук скасовано');
+}
+function lichessStartGame(meta){
+  if(!meta||!meta.id)return;
+  if(lichessState.gameAbort)lichessState.gameAbort.abort();
+  lichessState.gameId=meta.id;
+  lichessState.color=meta.color==='black'?'black':'white';
+  lichessState.initialFen='startpos';
+  lichessState.status='started';
+  lichessState.active=true;
+  lichessState.moves=[];lichessState.lastMove=null;lichessState.selected=null;lichessState.pendingMove=false;
+  lichessState.chess=new Chess();
+  lichessState.whiteName='Білі';lichessState.blackName='Чорні';
+  $('lichessOpponentLabel').textContent='Підключення до партії…';
+  $('lichessOpenGameLink').href='https://lichess.org/'+meta.id;
+  $('lichessAnalyzeBtn').classList.add('hidden');
+  $('lichessResignBtn').disabled=false;
+  lichessSetStatus('Гра почалася. Підказки рушія вимкнені до завершення матчу.');
+  const controller=new AbortController();
+  lichessState.gameAbort=controller;
+  void lichessOpenStream('/api/board/game/stream/'+encodeURIComponent(meta.id),message=>{
+    if(message.type==='gameFull'){
+      lichessState.initialFen=message.initialFen||'startpos';
+      lichessState.whiteName=(message.white&&(message.white.name||(message.white.user&&message.white.user.name)))||'Білі';
+      lichessState.blackName=(message.black&&(message.black.name||(message.black.user&&message.black.user.name)))||'Чорні';
+      lichessApplyGameState(message.state||{});
+    }else if(message.type==='gameState'){
+      lichessApplyGameState(message);
+    }
+  },controller).catch(error=>{
+    if(error.name!=='AbortError'){
+      lichessSetStatus('Втрачено зв’язок із партією');
+      showToast(error.message||'Потік гри Lichess перервано',5000);
+    }
+  });
+}
+function lichessApplyGameState(snapshot){
+  if(!snapshot)return;
+  const chess=new Chess();
+  try{
+    if(lichessState.initialFen&&lichessState.initialFen!=='startpos')chess.load(lichessState.initialFen);
+    else chess.load(DEFAULT_FEN);
+  }catch(_){chess.load(DEFAULT_FEN);}
+  const uciMoves=String(snapshot.moves||'').trim().split(/\s+/).filter(Boolean);
+  const moves=[];
+  for(const uci of uciMoves){
+    try{
+      const move=chess.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})});
+      if(!move)break;
+      moves.push(move);
+    }catch(_){break;}
+  }
+  lichessState.chess=chess;
+  lichessState.moves=moves;
+  lichessState.lastMove=moves[moves.length-1]||null;
+  lichessState.whiteTime=Number(snapshot.wtime??lichessState.whiteTime);
+  lichessState.blackTime=Number(snapshot.btime??lichessState.blackTime);
+  lichessState.status=snapshot.status||'started';
+  lichessState.active=lichessState.status==='started';
+  lichessState.pendingMove=false;
+  lichessState.selected=null;
+  lichessRenderStatus();
+  renderLichessBoard();
+  if(!lichessState.active){
+    $('lichessResignBtn').disabled=true;
+    $('lichessAnalyzeBtn').classList.remove('hidden');
+    $('lichessFindBtn').classList.remove('hidden');
+    $('lichessCancelFindBtn').classList.add('hidden');
+    lichessSetStatus('Партію завершено. Тепер можна запустити розбір Stockfish.');
+  }
+}
+function lichessFormatClock(ms){
+  const sec=Math.max(0,Math.floor((Number(ms)||0)/1000));
+  return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+}
+function lichessRenderStatus(){
+  $('lichessGameStateLabel').textContent=lichessState.active?'Партія триває':(lichessState.status&&lichessState.status!=='started'?'Партію завершено':'Очікування гри');
+  $('lichessWhiteClock').textContent=lichessFormatClock(lichessState.whiteTime);
+  $('lichessBlackClock').textContent=lichessFormatClock(lichessState.blackTime);
+  $('lichessMoveCount').textContent=String(lichessState.moves.length);
+  $('lichessOpponentLabel').textContent=lichessState.whiteName+' — '+lichessState.blackName;
+  $('lichessResignBtn').disabled=!lichessState.active;
+  $('lichessAnalyzeBtn').classList.toggle('hidden',lichessState.active||!lichessState.gameId);
+}
+function renderLichessBoard(){
+  const board=$('lichessBoard');if(!board)return;
+  const chess=lichessState.chess||new Chess();
+  const rows=chess.board(),html=[];
+  const reversed=lichessState.color==='black';
+  const order=reversed?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+  const own=reversed?'b':'w';
+  const yourTurn=lichessState.active&&chess.turn()===own&&!lichessState.pendingMove;
+  const legal=new Map();
+  if(yourTurn&&lichessState.selected){
+    for(const move of chess.moves({square:lichessState.selected,verbose:true}))legal.set(move.to,Boolean(move.captured));
+  }
+  for(const ri of order)for(const fi of order){
+    const piece=rows[ri][fi],file='abcdefgh'[fi],rank=8-ri,square=file+rank;
+    const light=(ri+fi)%2===0,classes=['square',light?'light':'dark'];
+    if(square===lichessState.selected)classes.push('selected');
+    if(legal.has(square))classes.push(legal.get(square)?'legal-capture':'legal-target');
+    if(square===lichessState.lastMove?.from)classes.push('last-from');
+    if(square===lichessState.lastMove?.to)classes.push('last-to');
+    const rankShown=reversed?fi===7:fi===0;
+    const fileShown=reversed?ri===0:ri===7;
+    const rankHtml=rankShown?'<span class="coord coord-rank">'+rank+'</span>':'';
+    const fileHtml=fileShown?'<span class="coord coord-file">'+file+'</span>':'';
+    const pieceHtml=piece?pieceArtwork(piece,false):'';
+    html.push('<button type="button" class="'+classes.join(' ')+'" data-lichess-square="'+square+'" aria-label="'+square+'" '+(yourTurn?'':'disabled')+'>'+rankHtml+pieceHtml+fileHtml+'</button>');
+  }
+  board.innerHTML=html.join('');
+  const history=lichessState.moves.map((move,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+move.san);
+  $('lichessMovesList').textContent=history.length?history.join(' '):'Ходи з’являться після початку партії.';
+  lichessRenderStatus();
+}
+async function lichessBoardClick(event){
+  const cell=event.target.closest('[data-lichess-square]');
+  if(!cell||!lichessState.active||!lichessState.chess||lichessState.pendingMove)return;
+  const square=cell.dataset.lichessSquare,chess=lichessState.chess;
+  const own=lichessState.color==='white'?'w':'b';
+  if(chess.turn()!==own)return;
+  if(lichessState.selected){
+    const legal=chess.moves({square:lichessState.selected,verbose:true}).filter(move=>move.to===square);
+    if(legal.length){
+      const move=legal[0];
+      const promotion=move.promotion?'q':'';
+      const uci=move.from+move.to+promotion;
+      lichessState.pendingMove=true;renderLichessBoard();
+      try{
+        await lichessFetch('/api/board/game/'+encodeURIComponent(lichessState.gameId)+'/move/'+uci,{method:'POST'});
+        lichessState.selected=null;
+      }catch(error){
+        lichessState.selected=null;
+        showToast(error.message||'Lichess не прийняв хід',5000);
+      }finally{
+        lichessState.pendingMove=false;renderLichessBoard();
+      }
+      return;
+    }
+  }
+  const piece=chess.get(square);
+  lichessState.selected=piece&&piece.color===own?square:null;
+  renderLichessBoard();
+}
+async function lichessResign(){
+  if(!lichessState.active||!lichessState.gameId)return;
+  if(!confirm('Точно здатися в цій партії?'))return;
+  try{
+    await lichessFetch('/api/board/game/'+encodeURIComponent(lichessState.gameId)+'/resign',{method:'POST'});
+    lichessSetStatus('Надіслано здачу партії…');
+  }catch(error){showToast(error.message||'Не вдалося здатися',5000);}
+}
+async function lichessAnalyzeFinishedGame(){
+  if(lichessState.active||!lichessState.gameId){showToast('Аналіз доступний після завершення партії.');return;}
+  const button=$('lichessAnalyzeBtn');
+  button.disabled=true;button.textContent='Завантаження PGN…';
+  try{
+    const response=await lichessFetch('/game/export/'+encodeURIComponent(lichessState.gameId),{headers:{Accept:'application/x-chess-pgn'}});
+    const pgn=await response.text();
+    setAppMode('analysis');importPgn(pgn);runAnalysis();
+  }catch(error){showToast(error.message||'Не вдалося завантажити партію Lichess',5500);}
+  finally{button.disabled=false;button.textContent='Розібрати Stockfish';}
+}
+function lichessDisconnect(){
+  if(lichessState.active){showToast('Спочатку заверши або здай поточну партію.');return;}
+  if(lichessState.eventAbort)lichessState.eventAbort.abort();
+  if(lichessState.gameAbort)lichessState.gameAbort.abort();
+  if(lichessState.seekAbort)lichessState.seekAbort.abort();
+  lichessState.token='';lichessState.me=null;lichessState.connected=false;
+  lichessState.searching=false;lichessState.gameId='';lichessState.chess=null;
+  lichessState.moves=[];lichessState.status='';lichessState.selected=null;
+  try{sessionStorage.removeItem('ci-lichess-token');}catch(_){}
+  $('lichessConnectCard').classList.remove('hidden');
+  $('lichessGameLayout').classList.add('hidden');
+  lichessSetStatus('Не підключено');
+  showToast('Lichess від’єднано.');
+}
+
+function setAppMode(mode){
+  const duel=mode==='duel',lichess=mode==='lichess',other=duel||lichess;
+  if(!duel&&duelState.running){duelState.running=false;if(state.activeSearch)state.engine?.postMessage('stop');}
+  document.querySelector('.welcome-row')?.classList.toggle('hidden',other);
+  document.getElementById('gameMeta')?.classList.toggle('hidden',other);
+  document.querySelector('.workspace')?.classList.toggle('hidden',other);
+  document.getElementById('bottomGrid')?.classList.toggle('hidden',other);
+  document.getElementById('trainingCard')?.classList.toggle('hidden',other);
+  document.querySelector('.desktop-toolsbar')?.classList.toggle('hidden',other);
+  document.querySelector('.mobile-tabs')?.classList.toggle('hidden',other);
+  dom.engineBoardTools?.classList.toggle('hidden',lichess);
   dom.duelPanel.classList.toggle('hidden',!duel);
-  dom.analysisModeBtn.classList.toggle('is-active',!duel);
+  dom.lichessPanel.classList.toggle('hidden',!lichess);
+  dom.analysisModeBtn.classList.toggle('is-active',!other);
   dom.duelModeBtn.classList.toggle('is-active',duel);
+  dom.lichessModeBtn.classList.toggle('is-active',lichess);
   if(duel)renderDuelView();
+  if(lichess)renderLichessBoard();
 }
 
 function renderDuelBoard(fen,lastMove=null){
@@ -3376,6 +3702,15 @@ document.addEventListener('pointercancel',handleBoardPointerCancel);
 dom.restorePgnBtn.addEventListener('click',restoreOriginalPgn);
 dom.analysisModeBtn.addEventListener('click',()=>setAppMode('analysis'));
 dom.duelModeBtn.addEventListener('click',()=>setAppMode('duel'));
+dom.lichessModeBtn.addEventListener('click',()=>setAppMode('lichess'));
+$('lichessConnectBtn').addEventListener('click',()=>lichessConnect($('lichessTokenInput').value,false));
+$('lichessTokenInput').addEventListener('keydown',event=>{if(event.key==='Enter')lichessConnect($('lichessTokenInput').value,false);});
+$('lichessFindBtn').addEventListener('click',lichessFindGame);
+$('lichessCancelFindBtn').addEventListener('click',lichessCancelSeek);
+$('lichessDisconnectBtn').addEventListener('click',lichessDisconnect);
+$('lichessResignBtn').addEventListener('click',lichessResign);
+$('lichessAnalyzeBtn').addEventListener('click',lichessAnalyzeFinishedGame);
+$('lichessBoard').addEventListener('click',lichessBoardClick);
 dom.settingsOpenBtn.addEventListener('click',openCiSettings);
 dom.settingsCloseBtn.addEventListener('click',closeCiSettings);
 dom.settingsDoneBtn.addEventListener('click',closeCiSettings);
@@ -3532,6 +3867,8 @@ ensureEngine().then(()=>refreshBestMovesForPosition()).catch((error) => {
   syncEngineGates();
   showToast(error.message || 'Не знайдено локальні файли Stockfish. Перевір корінь репозиторію.', 6000);
 });
+const savedLichessToken = (()=>{try{return sessionStorage.getItem('ci-lichess-token')||'';}catch(_){return '';}})();
+if(savedLichessToken)void lichessConnect(savedLichessToken,true);
 const savedTraining = JSON.parse(localStorage.getItem('ci-training-stats') || 'null');
 if (savedTraining?.games) dom.trainingSummary.textContent = `Твоя історія на цьому пристрої: ${savedTraining.games} проаналізованих партій · ${savedTraining.blunders} грубих помилок · ${savedTraining.missedCaptures} пропущених взяттів.`;
 dom.humanSideWrap.classList.add('hidden');
