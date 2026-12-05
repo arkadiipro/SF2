@@ -717,7 +717,61 @@ body{background:#302e2b}
 @media(min-width:761px) and (max-width:1120px){.desktop-toolsbar{flex-wrap:wrap}.desktop-engine-card{min-width:210px}.desktop-depth-control{margin-left:auto}.desktop-import-actions{width:100%;justify-content:flex-end}}
 @media(max-width:760px){.desktop-toolsbar{display:none}.workspace>.board-column{padding:7px;border-radius:8px}.chessboard{border-width:4px;border-radius:5px}.piece-art{width:88%;height:88%}.moves-panel,.analysis-panel{border-radius:8px}}
 
-</style>
+
+/* PC-FIRST REVIEW DESK */
+@media(min-width:1180px){
+ .app-shell{max-width:1780px;padding-left:clamp(28px,3.2vw,58px);padding-right:clamp(28px,3.2vw,58px)}
+ .topbar{height:68px}.welcome-row{padding:22px 2px 15px}.welcome-row h1{font-size:29px}
+ .workspace{grid-template-columns:minmax(500px,1.05fr) minmax(430px,.95fr);gap:20px;align-items:start}
+ .workspace>.board-column{grid-column:1;grid-row:1 / span 2;position:sticky;top:16px;align-self:start;padding:18px;border:1px solid rgba(155,180,210,.13);border-radius:18px;background:linear-gradient(155deg,#17263a,#101a2a);box-shadow:0 16px 40px rgba(0,0,0,.2)}
+ .workspace>.moves-panel{grid-column:2;grid-row:1;height:300px;min-height:300px;border-radius:16px}
+ .workspace>.moves-panel .moves-list{height:auto;min-height:0;flex:1;padding:9px 12px}
+ .workspace>.analysis-panel{grid-column:2;grid-row:2;min-height:600px;border-radius:16px}
+ .workspace>.analysis-panel .analysis-content{padding:0 19px 18px}
+ .workspace>.analysis-panel .analysis-settings{padding:15px 19px 18px}
+ .board-topline{height:42px}.board-wrap{max-width:760px;padding-left:36px}.chessboard{border-width:8px;border-radius:12px}
+ .board-footer{padding:13px 4px 16px}.mini-stats{margin-top:7px}
+ .panel-heading{padding:17px 19px 12px}.moves-legend{padding-left:19px;padding-right:19px}
+ .move-row{height:37px;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);gap:7px;padding:0 7px;margin-bottom:3px}
+ .move-cell{height:31px;font-size:12px;padding:0 8px;gap:8px}
+ .analysis-empty{padding:50px 28px}.analysis-explanation{font-size:12px;line-height:1.7}
+ .reason-card p,.pv-block p{font-size:11px;line-height:1.65}.selected-move-title{font-size:24px}
+ .analysis-candidate-row{grid-template-columns:28px minmax(0,1fr) 76px;min-height:42px}
+ .analysis-candidate-san{font-size:11px}.analysis-candidate-pv{font-size:9px}
+}
+@media(min-width:980px) and (max-width:1179px){
+ .workspace{grid-template-columns:minmax(380px,1fr) minmax(330px,.9fr);gap:15px}
+ .workspace>.board-column{grid-column:1;grid-row:1 / span 2}
+ .workspace>.moves-panel{grid-column:2;grid-row:1;height:290px;min-height:0}
+ .workspace>.moves-panel .moves-list{height:auto;min-height:0;flex:1}
+ .workspace>.analysis-panel{grid-column:2;grid-row:2;min-height:520px}
+}
+
+
+/* Icon-first move grades and candidate line table */
+.move-grade{width:21px;height:21px;min-width:21px;display:inline-grid;place-items:center;border-radius:6px;padding:0;background:transparent!important}
+.quality-icon-svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.move-grade-empty{opacity:.15}.move-cell{gap:7px}.move-cell .move-san{flex:1;min-width:0}
+.move-loss-mini{font-size:8px;color:#8195ad;font-weight:800;white-space:nowrap}
+.piece-grade-badge{width:25px;height:25px;min-width:25px;padding:0;border-radius:8px;display:grid;place-items:center;background:rgba(12,22,36,.94);box-shadow:0 2px 8px rgba(0,0,0,.45);border:1px solid currentColor}
+.piece-grade-badge .quality-icon-svg{width:18px;height:18px}
+.move-quality{display:inline-flex;align-items:center;gap:7px;padding:6px 10px}.move-quality .quality-icon-svg{width:18px;height:18px}
+.analysis-candidates-block{margin:14px 0 3px;padding:11px;border:1px solid rgba(132,171,220,.15);border-radius:11px;background:rgba(7,15,26,.34)}
+.analysis-candidates-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.analysis-candidates-heading small{font-size:8px;color:#8298b6;font-weight:900}
+.analysis-candidate-lines{display:grid;gap:5px}
+.analysis-candidate-row{display:grid;grid-template-columns:24px minmax(0,1fr) 62px;align-items:center;gap:9px;padding:6px 7px;border-radius:7px;background:rgba(118,154,198,.055);border:1px solid rgba(142,176,215,.07)}
+.analysis-candidate-rank{width:21px;height:21px;display:grid;place-items:center;border-radius:6px;background:rgba(100,164,230,.13);color:#a8c9f2;font-size:10px;font-weight:900}
+.analysis-candidate-rank .quality-icon-svg{width:15px;height:15px}
+.analysis-candidate-copy{min-width:0;display:grid;gap:2px}
+.analysis-candidate-san{font-size:10px;color:#e1ebf8;font-weight:900}
+.analysis-candidate-pv{font-size:8px;color:#879ab4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.analysis-candidate-eval{font-size:10px;color:#9bd5b8;text-align:right;font-variant-numeric:tabular-nums}
+.analysis-candidate-empty{font-size:9px;color:#8194ae;padding:5px}
+@media(min-width:1180px){.move-grade{width:23px;height:23px;min-width:23px}.move-grade .quality-icon-svg{width:19px;height:19px}.piece-grade-badge{width:28px;height:28px;min-width:28px}.piece-grade-badge .quality-icon-svg{width:20px;height:20px}.move-loss-mini{font-size:9px}.analysis-candidates-block{padding:13px}.analysis-candidate-row{min-height:44px;padding:7px 9px}.analysis-candidate-san{font-size:11px}.analysis-candidate-pv{font-size:9px}}
+@media(max-width:760px){.move-grade{width:18px;height:18px;min-width:18px}.move-grade .quality-icon-svg{width:15px;height:15px}.piece-grade-badge{width:21px;height:21px;min-width:21px}.piece-grade-badge .quality-icon-svg{width:15px;height:15px}.move-loss-mini{font-size:7px}.analysis-candidates-block{padding:8px}}
+
+</style></style></style>
 </head>
 <body>
   <div class="app-shell">
@@ -850,6 +904,7 @@ body{background:#302e2b}
             <div class="engine-line"><span class="engine-line-label">Оцінка після ходу (+ за білих)</span><strong id="positionEval">—</strong></div>
             <div class="pv-block"><span class="engine-line-label">Краще продовження замість цього ходу</span><p id="bestContinuation">—</p></div>
             <div class="pv-block"><span class="engine-line-label">Лінія після зіграного ходу</span><p id="principalVariation">—</p></div>
+            <div class="analysis-candidates-block"><div class="analysis-candidates-heading"><span class="engine-line-label">КАНДИДАТНІ ХОДИ STOCKFISH</span><small id="analysisDepthLabel">Глибина —</small></div><div id="analysisCandidateLines" class="analysis-candidate-lines"><span class="analysis-candidate-empty">Запусти аналіз, щоб побачити лінії.</span></div></div>
             <div class="hint-panel">
               <div class="hint-heading"><span class="hint-icon">✦</span><div><strong>Тренерська підказка</strong><small>Відкривай підказки поступово</small></div></div>
               <p id="hintText">Спробуй сам знайти сильніший хід. Підказка не відкриє відповідь одразу.</p>
@@ -1417,11 +1472,27 @@ function renderMoveList() {
   });
 }
 
+
+function qualityIconSvg(quality){
+ const icons={
+  brilliant:'<path d="M10 1.7 12.1 7.8 18.3 10l-6.2 2.2L10 18.3l-2.1-6.1L1.7 10l6.2-2.2L10 1.7Z" fill="currentColor" stroke="none"/><path d="m16.2 2 .6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7Z" fill="currentColor" stroke="none"/>',
+  great:'<path d="M5 3h10v3.5a5 5 0 0 1-10 0V3Z"/><path d="M5 5H2.5v1a3.5 3.5 0 0 0 3.2 3.5M15 5h2.5v1a3.5 3.5 0 0 1-3.2 3.5M10 11.5V15m-3 3h6m-5-3h4"/>',
+  best:'<circle cx="10" cy="10" r="8"/><path d="m6 10 2.6 2.6L14.5 7"/>',
+  excellent:'<path d="m3 10.5 4.4 4.2L17 5"/>',
+  good:'<circle cx="10" cy="10" r="8"/><path d="m6.2 10 2.5 2.5L14 7.2"/>',
+  inaccuracy:'<path d="M10 2 19 18H1L10 2Z"/><path d="M10 7v5m0 3v.2"/>',
+  mistake:'<circle cx="10" cy="10" r="8"/><path d="M7.5 7.2a2.6 2.6 0 1 1 4.4 1.9c-1.2 1-1.9 1.5-1.9 3m0 2.2v.2"/>',
+  blunder:'<path d="m6 2 8 0 4 6v4l-4 6H6l-4-6V8l4-6Z"/><path d="m7 7 6 6m0-6-6 6"/>',
+  miss:'<circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2m-3 1.5v.2"/>'
+ };
+ return '<svg class="quality-icon-svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'+(icons[quality]||icons.good)+'</svg>';
+}
 function moveButton(index,move,result){
   const meta=result?qualityLabel(result.quality):null,cls=meta?meta.className:'unrated',active=state.currentPly===index+1?'active':'';
-  const mark=meta?`<span class="move-grade ${meta.className}" title="${escapeHtml(meta.label)}">${meta.symbol}</span>`:'';
-  const title=meta?`${move.san} · ${meta.label}`:move.san;
-  return `<button class="move-cell ${cls} ${active}" data-ply="${index}" type="button" title="${escapeHtml(title)}">${mark}<span class="move-san">${escapeHtml(move.san)}</span></button>`;
+  const mark=meta?'<span class="move-grade '+meta.className+'" title="'+escapeHtml(meta.label)+'">'+qualityIconSvg(result.quality)+'</span>':'<span class="move-grade move-grade-empty"></span>';
+  const loss=result&&result.lossCp>0?'<small class="move-loss-mini">−'+(result.lossCp/100).toFixed(2)+'</small>':'';
+  const title=meta?move.san+' · '+meta.label+(result.lossCp>0?' · втрата '+(result.lossCp/100).toFixed(2):''):move.san;
+  return '<button class="move-cell '+cls+' '+active+'" data-ply="'+index+'" type="button" title="'+escapeHtml(title)+'">'+mark+'<span class="move-san">'+escapeHtml(move.san)+'</span>'+loss+'</button>';
 }
 
 
@@ -1574,7 +1645,7 @@ function renderBoard(fen,lastMove){
     if(name===lastFrom)cls.push('last-from');if(name===lastTo)cls.push('last-to');if(name===checkedKingSquare)cls.push('in-check');if(name===state.selectedSquare)cls.push('selected');
     if(legal.has(name))cls.push(legal.get(name)?'legal-capture':'legal-target');if(name===hf)cls.push('hint-from');if(name===ht)cls.push('hint-to');
     const symbol=piece?PIECES[`${piece.color}${piece.type}`]:'',rankHtml=(state.flipped?fi===7:fi===0)?`<span class="coord coord-rank">${rank}</span>`:'',fileHtml=(state.flipped?ri===0:ri===7)?`<span class="coord coord-file">${file}</span>`:'';
-    const pieceHtml=piece?pieceArtwork(piece,name===lastTo):'',gradeHtml=name===lastTo&&grade?`<span class="piece-grade-badge grade-${grade.className}" title="${escapeHtml(grade.label)}">${grade.symbol}</span>`:'';
+    const pieceHtml=piece?pieceArtwork(piece,name===lastTo):'',gradeHtml=name===lastTo&&grade?'<span class="piece-grade-badge grade-'+grade.className+'" title="'+escapeHtml(grade.label)+'">'+qualityIconSvg(selected.quality)+'</span>':'';
     const disabled=canPlay?'':'disabled';
     squares.push(`<button type="button" class="${cls.join(' ')}" data-square="${name}" aria-label="${name}${piece?` ${piece.color==='w'?'біла':'чорна'} фігура`:''}" ${disabled}>${rankHtml}${pieceHtml}${gradeHtml}${fileHtml}</button>`);
   }
@@ -2493,6 +2564,22 @@ function cancelAnalysis() {
   if (state.engine && state.activeSearch) state.engine.postMessage('stop');
 }
 
+function renderAnalysisCandidates(result){
+ const host=$('analysisCandidateLines'),depth=$('analysisDepthLabel');
+ if(!host)return;
+ if(depth)depth.textContent='Глибина '+(result.depth||'—')+' · '+(result.candidates||[]).length+' ліній';
+ const fen=state.fens[result.ply]||state.startFen;
+ const lines=(result.candidates||[]).slice(0,engineLineCount());
+ if(!lines.length){host.innerHTML='<span class="analysis-candidate-empty">Для цієї позиції Stockfish не повернув додаткових ліній.</span>';return;}
+ host.innerHTML=lines.map((line,index)=>{
+  const pv=line.pv||[],san=uciToSanForLine(fen,pv)||'—';
+  const evalText=line.score?formatEval(cpToWhite(evalToCp(line.score),fen),line.score.type==='mate'?mateToWhite(line.score.value,fen):null):'—';
+  const first=pv.length?uciToSanForLine(fen,[pv[0]]):'—';
+  const rank=index===0?qualityIconSvg('best'):String(index+1);
+  return '<div class="analysis-candidate-row"><span class="analysis-candidate-rank">'+rank+'</span><div class="analysis-candidate-copy"><strong class="analysis-candidate-san">'+escapeHtml(first)+'</strong><small class="analysis-candidate-pv">'+escapeHtml(san)+'</small></div><b class="analysis-candidate-eval">'+escapeHtml(evalText)+'</b></div>';
+ }).join('');
+}
+
 function renderSelectedAnalysis() {
   if (!state.analyzed || state.currentPly === 0) {
     if (!state.analyzing) {
@@ -2507,7 +2594,7 @@ function renderSelectedAnalysis() {
   dom.analysisEmpty.classList.add('hidden');
   dom.analysisContent.classList.remove('hidden');
   dom.moveQuality.className = `move-quality ${meta.className}`;
-  dom.moveQuality.textContent = meta.label;
+  dom.moveQuality.innerHTML = qualityIconSvg(result.quality)+'<span>'+meta.label+'</span>';
   dom.moveLoss.textContent = result.lossCp > 0 ? `−${(result.lossCp / 100).toFixed(2)}` : '0.00';
   const moveNumber = Math.ceil(state.currentPly / 2);
   const movePrefix = result.side === 'white' ? `${moveNumber}.` : `${moveNumber}...`;
@@ -2524,6 +2611,7 @@ function renderSelectedAnalysis() {
   dom.positionEval.textContent = formatEval(result.afterWhiteCp, result.afterWhiteMate);
   dom.bestContinuation.textContent = result.bestLine || result.bestSan || '—';
   dom.principalVariation.textContent = result.replyLine || '—';
+  renderAnalysisCandidates(result);
   renderHints(result);
 }
 
