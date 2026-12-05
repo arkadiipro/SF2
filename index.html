@@ -1073,6 +1073,32 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
 /* Keep the PGN actions only in the sidebar toolbar, not twice in the header */
 .topbar #pastePgnBtn,.topbar #openPgnBtn{display:none!important}
 
+
+/* Larger board and an automatically sized candidate list */
+@media(min-width:1180px){
+ .workspace{grid-template-columns:minmax(0,1.62fr) minmax(360px,.72fr)!important;gap:16px!important}
+ .workspace>.board-column{padding:12px 14px!important}
+ .board-wrap{width:min(100%,94svh,1120px)!important;max-width:1120px!important;padding-left:34px!important}
+ .board-wrap .chessboard{border-width:7px!important}
+ .piece{font-size:clamp(31px,5vw,70px)}
+}
+@media(min-width:1500px){
+ .workspace{grid-template-columns:minmax(0,1.78fr) minmax(390px,.72fr)!important;gap:18px!important}
+ .board-wrap{width:min(100%,94svh,1160px)!important;max-width:1160px!important}
+}
+@media(min-width:761px) and (max-width:1179px){
+ .workspace{grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr)!important;gap:14px!important}
+ .workspace>.board-column{grid-column:1!important;grid-row:1 / span 2!important;position:relative!important;top:auto!important;align-self:start}
+ .workspace>.moves-panel{grid-column:2!important;grid-row:1!important;height:clamp(230px,32svh,330px)!important;min-height:0;display:flex;flex-direction:column}
+ .workspace>.moves-panel .moves-list{flex:1;min-height:0;height:auto;overflow:auto}
+ .workspace>.analysis-panel{grid-column:2!important;grid-row:2!important;min-height:430px!important}
+ .board-wrap{width:min(100%,92svh,900px)!important;max-width:900px!important;padding-left:30px!important}
+ .piece{font-size:clamp(30px,5vw,68px)}
+}
+@media(max-width:760px){
+ .board-wrap{width:min(100%,92vw,620px)!important;max-width:620px!important;padding-left:26px!important}
+ .piece{font-size:clamp(29px,8vw,58px)}
+}
 </style></style>
 </head>
 <body>
@@ -1375,17 +1401,12 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
     <div class="modal-card settings-modal">
       <div class="modal-header"><div><span class="panel-kicker">CHESS INSPECTOR</span><h2 id="settingsModalTitle">Налаштування</h2></div><button class="icon-button" id="settingsCloseBtn" type="button" aria-label="Закрити">×</button></div>
       <div class="settings-section">
-        <div class="settings-section-title"><span>⚡</span><div><strong>Швидкість Stockfish</strong><small>Пам’ять і кількість варіантів</small></div></div>
+        <div class="settings-section-title"><span>⚡</span><div><strong>Швидкість Stockfish</strong><small>Пам’ять рушія та кеш позицій</small></div></div>
         <div class="settings-field">
           <div class="settings-field-head"><label for="hashMemoryRange">Пам’ять Hash</label><strong id="hashMemoryValue">64 МБ</strong></div>
           <input id="hashMemoryRange" type="range" min="32" max="512" step="32" value="64">
           <div class="settings-range-labels"><span>32 МБ</span><span>512 МБ</span></div>
           <p>Це кеш позицій Stockfish. Більший Hash іноді допомагає довгому аналізу, але не додає процесору потужності. Для слабкого ПК почни з 64–128 МБ.</p>
-        </div>
-        <div class="settings-field">
-          <div class="settings-field-head"><label for="multiPvSelect">Кількість варіантів</label></div>
-          <select id="multiPvSelect"><option value="1">1 · найшвидше</option><option value="2">2 · баланс</option><option value="3">3 · більше ідей</option></select>
-          <p>Кілька ліній одночасно сповільнюють пошук найкращого ходу. Для швидкої відповіді залиш 1.</p>
         </div>
         <div class="settings-tip">Браузер не дозволяє встановити жорсткий ліміт RAM для всієї вкладки. Цей параметр обмежує лише Hash Stockfish, а не пам’ять сторінки, WASM і браузера.</div>
       </div>
@@ -1429,7 +1450,7 @@ const dom = {
   controlSidebar: $('controlSidebar'), sidebarToggleBtn: $('sidebarToggleBtn'), sidebarCloseBtn: $('sidebarCloseBtn'), sidebarOverlay: $('controlSidebarOverlay'),
   lichessModeBtn: $('lichessModeBtn'), lichessPanel: $('lichessPanel'),
   settingsModal: $('settingsModal'), settingsOpenBtn: $('settingsOpenBtn'), settingsCloseBtn: $('settingsCloseBtn'), settingsDoneBtn: $('settingsDoneBtn'),
-  hashMemoryRange: $('hashMemoryRange'), hashMemoryValue: $('hashMemoryValue'), multiPvSelect: $('multiPvSelect'),
+  hashMemoryRange: $('hashMemoryRange'), hashMemoryValue: $('hashMemoryValue'),
   boardThemeSelect: $('boardThemeSelect'), pieceStyleSelect: $('pieceStyleSelect'),
   engineBoardTools: $('engineBoardTools'), showBestMoves: $('showBestMoves'), engineLines: $('engineLines'), engineLinesStatus: $('engineLinesStatus'),
   whiteName: $('whiteName'), blackName: $('blackName'), whiteRating: $('whiteRating'), blackRating: $('blackRating'),
@@ -1521,8 +1542,6 @@ let savedSettings = {};
 try { savedSettings = JSON.parse(localStorage.getItem('ci-settings') || '{}') || {}; } catch (_) {}
 state.settings = {
   hashMb: Math.max(32, Math.min(512, Math.round(Number(savedSettings.hashMb ?? SETTINGS_DEFAULTS.hashMb) / 32) * 32)),
-  multiPv: Math.max(1, Math.min(3, savedSettings.multiPvExplicit ? (Number(savedSettings.multiPv)||3) : (Number(savedSettings.multiPv)>1 ? Number(savedSettings.multiPv) : 3))),
-  multiPvExplicit: savedSettings.multiPvExplicit===true,
   boardTheme: ['blue','green','wood','purple'].includes(savedSettings.boardTheme) ? savedSettings.boardTheme : SETTINGS_DEFAULTS.boardTheme,
   pieceStyle: ['svg','unicode'].includes(savedSettings.pieceStyle) ? savedSettings.pieceStyle : SETTINGS_DEFAULTS.pieceStyle
 };
@@ -1988,6 +2007,15 @@ function renderPosition() {
 function squareToBoardPoint(sq){if(!sq||sq.length<2)return null;const f=sq.charCodeAt(0)-97,r=Number(sq[1]);if(f<0||f>7||r<1||r>8)return null;const c=state.flipped?7-f:f,row=state.flipped?r-1:8-r;return{x:c*100+50,y:row*100+50};}
 
 function candidateFirstUci(line){return line?.pv?.[0]||line?.bestmove||'';}
+function candidateSourceForSearch(result){
+ const lines=Array.isArray(result?.candidates)?result.candidates.filter(line=>candidateFirstUci(line)):[];
+ const best=result?.bestmove;
+ if(best&&best!=='(none)'&&best!=='0000'&&!lines.some(line=>candidateFirstUci(line)===best)){
+  lines.unshift({pv:result?.pv?.length?result.pv:[best],bestmove:best,score:result?.score||null});
+ }
+ if(!lines.length&&result?.pv?.length)lines.push({pv:result.pv,bestmove:result.pv[0],score:result.score||null});
+ return lines.slice(0,3);
+}
 function candidateScoreValue(score){
  if(!score)return null;
  if(score.type==='mate'){
@@ -2015,18 +2043,23 @@ function usefulCandidateLines(fen,source){
  const unique=[],seen=new Set();
  for(const line of Array.isArray(source)?source:[]){
   const uci=candidateFirstUci(line);
-  if(!uci||seen.has(uci))continue;
+  if(!uci||uci==='(none)'||uci==='0000'||seen.has(uci))continue;
   seen.add(uci);unique.push(line);
  }
+ // A mate in one is a single move. Return only the number of legal mating moves
+ // actually found; never pad the list with unrelated MultiPV suggestions.
  const mates=immediateMateMoves(fen);
- if(mates.length)return mates.slice(0,Math.max(2,engineLineCount()));
+ if(mates.length)return mates.slice(0,3);
  if(!unique.length)return[];
- const bestScore=candidateScoreValue(unique[0].score);
- if(bestScore===null)return unique.slice(0,1);
- const bestScoreInfo=unique[0].score;
+ const scored=unique.map((line,index)=>({line,index,score:candidateScoreValue(line.score)}));
+ scored.sort((a,b)=>a.score===null?1:b.score===null?-1:(b.score-a.score)||a.index-b.index);
+ const ordered=scored.map(item=>item.line);
+ const bestScore=candidateScoreValue(ordered[0]?.score);
+ if(bestScore===null)return ordered.slice(0,1);
+ const bestScoreInfo=ordered[0].score;
  const winningMate=bestScoreInfo?.type==='mate'&&Number(bestScoreInfo.value)>0;
  const losingMate=bestScoreInfo?.type==='mate'&&Number(bestScoreInfo.value)<0;
- const filtered=unique.filter((line,index)=>{
+ const filtered=ordered.filter((line,index)=>{
   if(index===0)return true;
   const score=line.score,value=candidateScoreValue(score);
   if(value===null)return false;
@@ -2034,15 +2067,14 @@ function usefulCandidateLines(fen,source){
   if(losingMate)return score?.type==='mate'&&Number(score.value)<0&&value>=bestScore-250;
   return value>=bestScore-45;
  });
- return filtered.slice(0,engineLineCount());
+ return filtered.slice(0,3);
 }
 
 function getVisibleCandidateLines(){
   const fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen||DEFAULT_FEN;
   const e=state.evaluations[state.currentPly];
-  const c=Array.isArray(e?.candidates)?e.candidates:[];
-  if(c.length)return usefulCandidateLines(fen,c);
-  if(e?.pv?.length||e?.bestmove)return usefulCandidateLines(fen,[{pv:e.pv||[e.bestmove],bestmove:e.bestmove,score:e.score}]);
+  const source=candidateSourceForSearch(e);
+  if(source.length)return usefulCandidateLines(fen,source);
   return usefulCandidateLines(fen,state.liveCandidates.get(fen)||[]);
 }
 function renderEngineArrowSvg(lines){
@@ -2090,7 +2122,7 @@ async function refreshBestMovesForPosition(){
       state.engine?.postMessage('setoption name Skill Level value 20');
       const result=await engineSearch(fen,depth);
       if(requestId!==state.bestMoveRequestId||!state.showBestMoves)return;
-      const candidates=result.candidates?.length?result.candidates:[{pv:result.pv||[result.bestmove],bestmove:result.bestmove,score:result.score}];
+      const candidates=candidateSourceForSearch(result);
       state.liveCandidates.set(fen,usefulCandidateLines(fen,candidates));
       const currentFen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen||DEFAULT_FEN;
       if(currentFen!==fen){state.pendingBestMoveRefresh=true;return;}
@@ -2469,7 +2501,7 @@ function formatEval(cp, mate = null) {
   return `${sign}${pawns.toFixed(2)}`;
 }
 
-function engineLineCount(){return Math.max(1,Math.min(3,Number(state.settings?.multiPv)||3));}
+function engineLineCount(){return 3;}
 function parseInfo(line){
  const d=line.match(/\bdepth (\d+)/),m=line.match(/\bmultipv (\d+)/),s=line.match(/\bscore (cp|mate) (-?\d+)/),p=line.match(/\bpv (.+)$/);
  return {depth:d?Number(d[1]):0,multipv:m?Number(m[1]):1,score:s?{type:s[1],value:Number(s[2])}:null,pv:p?p[1].trim().split(/\s+/):[],bound:/\b(?:lowerbound|upperbound)\b/.test(line)};
@@ -2609,9 +2641,12 @@ function ensureEngine() {
       }
       if (line.startsWith('bestmove ') && state.activeSearch) {
         const job=state.activeSearch;state.activeSearch=null;
-        const candidates=[...job.lines.values()].sort((a,b)=>a.multipv-b.multipv).slice(0,engineLineCount());
+        const allLines=[...job.lines.values()];
+        const deepest=allLines.reduce((max,item)=>Math.max(max,item.depth||0),0);
+        const candidates=allLines.filter(item=>(item.depth||0)===deepest).sort((a,b)=>a.multipv-b.multipv).slice(0,3);
         if(!candidates.length&&job.lastInfo)candidates.push(job.lastInfo);
-        job.resolve({bestmove:line.split(/\s+/)[1],score:job.lastInfo?.score||{type:'cp',value:0},depth:job.lastInfo?.depth||0,pv:job.lastInfo?.pv||[],candidates});
+        const bestmove=line.split(/\s+/)[1];
+        job.resolve({bestmove,score:job.lastInfo?.score||candidates[0]?.score||{type:'cp',value:0},depth:job.lastInfo?.depth||deepest||0,pv:job.lastInfo?.pv||candidates[0]?.pv||[],candidates});
       }
     };
 
@@ -2961,7 +2996,7 @@ async function runAnalysis() {
       depth: previous.depth,
       bestmove: previous.bestmove,
       pv: previous.pv,
-      candidates: previous.candidates || [],
+      candidates: candidateSourceForSearch(previous),
     });
     setProgress(1, total, `Початкова позиція · depth ${previous.depth}`, 'Аналіз партії');
 
@@ -2979,9 +3014,9 @@ async function runAnalysis() {
       // Stockfish scores are side-to-move relative. Negate the post-move
       // score (the opponent is to move) to compare from the mover's perspective.
       const beforeMoverCp=evalToCp(previous.score),afterMoverCp=-afterCp;
-      const isBest=previous.bestmove===playedUci;
-      const candidateOptions=usefulCandidateLines(beforeFen,previous.candidates||[]);
+      const candidateOptions=usefulCandidateLines(beforeFen,candidateSourceForSearch(previous));
       const recommendedLine=candidateOptions.find(line=>candidateFirstUci(line)===playedUci);
+      const isBest=previous.bestmove===playedUci||candidateFirstUci(candidateOptions[0])===playedUci;
       const bestCandidateScore=candidateScoreValue(candidateOptions[0]?.score||previous.score);
       const playedCandidateScore=candidateScoreValue(recommendedLine?.score);
       const recommendedDelta=bestCandidateScore!==null&&playedCandidateScore!==null?Math.max(0,bestCandidateScore-playedCandidateScore):null;
@@ -3008,7 +3043,7 @@ async function runAnalysis() {
         replyDetail: describeBestReply(afterFen, after.pv),
         playedUci,
         bestUci: previous.bestmove,
-        candidates: previous.candidates || [],
+        candidates: candidateSourceForSearch(previous),
         afterCp,
         afterWhiteCp: cpToWhite(afterCp, afterFen),
         afterMate: after.score.type === 'mate' ? after.score.value : null,
@@ -3084,9 +3119,9 @@ function cancelAnalysis() {
 function renderAnalysisCandidates(result){
  const host=$('analysisCandidateLines'),depth=$('analysisDepthLabel');
  if(!host)return;
- if(depth)depth.textContent='Глибина '+(result.depth||'—')+' · '+(result.candidates||[]).length+' ліній';
  const fen=state.fens[result.ply]||state.startFen;
- const lines=usefulCandidateLines(fen,result.candidates||[]);
+ const lines=usefulCandidateLines(fen,candidateSourceForSearch(result));
+ if(depth)depth.textContent='Глибина '+(result.depth||'—')+' · '+lines.length+' сильних варіанти';
  if(!lines.length){host.innerHTML='<span class="analysis-candidate-empty">Для цієї позиції Stockfish не повернув додаткових ліній.</span>';return;}
  host.innerHTML=lines.map((line,index)=>{
   const pv=line.pv||[],san=uciToSanForLine(fen,pv)||'—';
@@ -3149,6 +3184,7 @@ function uciToSanForLine(startFen, uciMoves) {
       const move = chess.move({ from: uci.slice(0,2), to: uci.slice(2,4), promotion: uci.length > 4 ? uci[4] : undefined });
       if (!move) break;
       san.push(move.san);
+      if (move.san.includes('#') || chess.isCheckmate()) break;
     }
     return san.join(' ');
   } catch { return uciMoves.join(' '); }
@@ -3282,7 +3318,6 @@ function applyCiSettings(){
   document.body.dataset.pieceStyle=state.settings.pieceStyle;
   dom.hashMemoryRange.value=String(state.settings.hashMb);
   dom.hashMemoryValue.textContent=state.settings.hashMb+' МБ';
-  dom.multiPvSelect.value=String(state.settings.multiPv);
   dom.boardThemeSelect.value=state.settings.boardTheme;
   dom.pieceStyleSelect.value=state.settings.pieceStyle;
   if(state.engineReady&&!state.activeSearch){
@@ -3994,13 +4029,6 @@ dom.hashMemoryRange.addEventListener('input',()=>{
   dom.hashMemoryValue.textContent=state.settings.hashMb+' МБ';
   saveCiSettings();
   if(state.engineReady&&!state.activeSearch)state.engine?.postMessage('setoption name Hash value '+state.settings.hashMb);
-});
-dom.multiPvSelect.addEventListener('change',()=>{
-  state.settings.multiPv=Math.max(1,Math.min(3,Number(dom.multiPvSelect.value)||1));
-  state.settings.multiPvExplicit=true;
-  saveCiSettings();
-  if(state.engineReady&&!state.activeSearch)state.engine?.postMessage('setoption name MultiPV value '+engineLineCount());
-  renderPosition();
 });
 dom.boardThemeSelect.addEventListener('change',()=>{state.settings.boardTheme=dom.boardThemeSelect.value;saveCiSettings();applyCiSettings();});
 dom.pieceStyleSelect.addEventListener('change',()=>{state.settings.pieceStyle=dom.pieceStyleSelect.value;saveCiSettings();applyCiSettings();});
