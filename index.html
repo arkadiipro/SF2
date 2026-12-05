@@ -1068,6 +1068,10 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
 @media(max-width:979px){.moves-panel{display:flex!important;flex-direction:column;min-height:0}.moves-panel .moves-list{display:block;min-height:0}}
 @media(max-width:760px){.sidebar-mobile-toggle{position:relative;z-index:2;display:grid!important;flex:0 0 35px;margin-right:7px}}
 
+
+/* Keep the PGN actions only in the sidebar toolbar, not twice in the header */
+.topbar #pastePgnBtn,.topbar #openPgnBtn{display:none!important}
+
 </style></style>
 </head>
 <body>
@@ -1091,7 +1095,7 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
       <div class="control-sidebar-head"><div><span class="panel-kicker">CHESS INSPECTOR</span><strong>Керування</strong></div><button class="icon-button" id="sidebarCloseBtn" type="button" aria-label="Закрити меню">×</button></div>
       <div id="sidebarModeDock"></div>
       <section class="control-sidebar-section"><span class="sidebar-section-title">ГРА</span><div id="sidebarPlayDock"></div></section>
-      <section class="control-sidebar-section"><span class="sidebar-section-title">ІМПОРТ ПАРТІЙ</span><div id="sidebarImportDock"></div><div class="sidebar-quick-actions" id="sidebarQuickImportDock"></div></section>
+      <section class="control-sidebar-section"><span class="sidebar-section-title">ІМПОРТ ПАРТІЙ</span><div id="sidebarImportDock"></div></section>
       <section class="control-sidebar-section"><span class="sidebar-section-title">НАЛАШТУВАННЯ</span><div id="sidebarSettingsDock"></div><div id="sidebarNewGameDock"></div></section>
       <div class="sidebar-engine-foot"><span class="sidebar-engine-dot"></span><span>Stockfish працює локально в браузері</span></div>
     </aside>
@@ -2974,8 +2978,9 @@ async function runAnalysis() {
       // score (the opponent is to move) to compare from the mover's perspective.
       const beforeMoverCp=evalToCp(previous.score),afterMoverCp=-afterCp;
       const isBest=previous.bestmove===playedUci;
-      const recommendedLine=(previous.candidates||[]).find(line=>candidateFirstUci(line)===playedUci);
-      const bestCandidateScore=candidateScoreValue(previous.candidates?.[0]?.score||previous.score);
+      const candidateOptions=usefulCandidateLines(beforeFen,previous.candidates||[]);
+      const recommendedLine=candidateOptions.find(line=>candidateFirstUci(line)===playedUci);
+      const bestCandidateScore=candidateScoreValue(candidateOptions[0]?.score||previous.score);
       const playedCandidateScore=candidateScoreValue(recommendedLine?.score);
       const recommendedDelta=bestCandidateScore!==null&&playedCandidateScore!==null?Math.max(0,bestCandidateScore-playedCandidateScore):null;
       const isRecommended=Boolean(recommendedLine);
@@ -3262,7 +3267,7 @@ function mountControlSidebar(){
  if(playMode)byId('sidebarPlayDock').appendChild(playMode);
  for(const id of ['settingsOpenBtn']){const node=byId(id);if(node)byId('sidebarSettingsDock').appendChild(node);}
  for(const id of ['newGameBtn']){const node=byId(id);if(node)byId('sidebarNewGameDock').appendChild(node);}
- for(const id of ['pastePgnBtn','openPgnBtn']){const node=byId(id);if(node)byId('sidebarQuickImportDock').appendChild(node);}
+
 }
 function closeControlSidebar(){document.body.classList.remove('sidebar-open');dom.sidebarToggleBtn?.setAttribute('aria-expanded','false');}
 function openControlSidebar(){document.body.classList.add('sidebar-open');dom.sidebarToggleBtn?.setAttribute('aria-expanded','true');}
