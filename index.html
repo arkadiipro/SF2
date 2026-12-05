@@ -1506,12 +1506,12 @@ const duelState = {
 };
 
 
-const SETTINGS_DEFAULTS = { hashMb: window.innerWidth > 760 ? 64 : 32, multiPv: 1, boardTheme: 'blue', pieceStyle: 'svg' };
+const SETTINGS_DEFAULTS = { hashMb: window.innerWidth > 760 ? 64 : 32, multiPv: 3, boardTheme: 'blue', pieceStyle: 'svg' };
 let savedSettings = {};
 try { savedSettings = JSON.parse(localStorage.getItem('ci-settings') || '{}') || {}; } catch (_) {}
 state.settings = {
   hashMb: Math.max(32, Math.min(512, Math.round(Number(savedSettings.hashMb ?? SETTINGS_DEFAULTS.hashMb) / 32) * 32)),
-  multiPv: Math.max(1, Math.min(3, Number(savedSettings.multiPv) || 1)),
+  multiPv: Math.max(1, Math.min(3, Number(savedSettings.multiPv) > 1 ? Number(savedSettings.multiPv) : 3)),
   boardTheme: ['blue','green','wood','purple'].includes(savedSettings.boardTheme) ? savedSettings.boardTheme : SETTINGS_DEFAULTS.boardTheme,
   pieceStyle: ['svg','unicode'].includes(savedSettings.pieceStyle) ? savedSettings.pieceStyle : SETTINGS_DEFAULTS.pieceStyle
 };
@@ -1975,13 +1975,64 @@ function renderPosition() {
 }
 
 function squareToBoardPoint(sq){if(!sq||sq.length<2)return null;const f=sq.charCodeAt(0)-97,r=Number(sq[1]);if(f<0||f>7||r<1||r>8)return null;const c=state.flipped?7-f:f,row=state.flipped?r-1:8-r;return{x:c*100+50,y:row*100+50};}
+
+function candidateFirstUci(line){return line?.pv?.[0]||line?.bestmove||'';}
+function candidateScoreValue(score){
+ if(!score)return null;
+ if(score.type==='mate'){
+  const n=Number(score.value);
+  return n>0?100000-Math.abs(n)*100:-100000+Math.abs(n)*100;
+ }
+ return Number(score.value)||0;
+}
+function immediateMateMoves(fen){
+ try{
+  const game=new Chess();game.load(fen);
+  const legal=game.moves({verbose:true}),mates=[];
+  for(const move of legal){
+   const test=new Chess();test.load(fen);
+   const made=test.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});
+   if(made&&test.isCheckmate()){
+    const uci=move.from+move.to+(move.promotion||'');
+    mates.push({pv:[uci],bestmove:uci,score:{type:'mate',value:1},depth:0,multipv:mates.length+1,synthetic:true});
+   }
+  }
+  return mates;
+ }catch(_){return[];}
+}
+function usefulCandidateLines(fen,source){
+ const unique=[],seen=new Set();
+ for(const line of Array.isArray(source)?source:[]){
+  const uci=candidateFirstUci(line);
+  if(!uci||seen.has(uci))continue;
+  seen.add(uci);unique.push(line);
+ }
+ const mates=immediateMateMoves(fen);
+ if(mates.length)return mates.slice(0,engineLineCount());
+ if(!unique.length)return[];
+ const bestScore=candidateScoreValue(unique[0].score);
+ if(bestScore===null)return unique.slice(0,1);
+ const bestScoreInfo=unique[0].score;
+ const winningMate=bestScoreInfo?.type==='mate'&&Number(bestScoreInfo.value)>0;
+ const losingMate=bestScoreInfo?.type==='mate'&&Number(bestScoreInfo.value)<0;
+ const filtered=unique.filter((line,index)=>{
+  if(index===0)return true;
+  const score=line.score,value=candidateScoreValue(score);
+  if(value===null)return false;
+  if(winningMate)return score?.type==='mate'&&Number(score.value)>0&&Math.abs(Number(score.value))<=Math.abs(Number(bestScoreInfo.value))+2;
+  if(losingMate)return score?.type==='mate'&&Number(score.value)<0&&value>=bestScore-250;
+  return value>=bestScore-45;
+ });
+ return filtered.slice(0,engineLineCount());
+}
+
 function getVisibleCandidateLines(){
   const fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen||DEFAULT_FEN;
   const e=state.evaluations[state.currentPly];
   const c=Array.isArray(e?.candidates)?e.candidates:[];
-  if(c.length)return c.slice(0,engineLineCount()).filter(x=>x&&(x.pv?.length||x.bestmove));
-  if(e?.pv?.length||e?.bestmove)return[{pv:e.pv||[e.bestmove],score:e.score}];
-  return (state.liveCandidates.get(fen)||[]).slice(0,engineLineCount());
+  if(c.length)return usefulCandidateLines(fen,c);
+  if(e?.pv?.length||e?.bestmove)return usefulCandidateLines(fen,[{pv:e.pv||[e.bestmove],bestmove:e.bestmove,score:e.score}]);
+  return usefulCandidateLines(fen,state.liveCandidates.get(fen)||[]);
 }
 function renderEngineArrowSvg(lines){
  if(!state.showBestMoves||!lines?.length)return'';
@@ -1999,7 +2050,7 @@ function renderEngineArrowSvg(lines){
 function renderEngineLines(){
  if(!dom.engineBoardTools||!dom.engineLines)return;
  const active=state.analyzed||state.analyzing;dom.engineBoardTools.classList.remove('hidden');dom.showBestMoves.checked=state.showBestMoves;
- const lines=getVisibleCandidateLines().slice(0,engineLineCount()),fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen;
+ const lines=getVisibleCandidateLines(),fen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen;
  dom.engineLinesStatus.textContent=lichessState.active?'Підказки вимкнені під час онлайн-гри Lichess':(lines.length?`${lines.length} кандидатні лінії · хід ${gameAtPly().turn()==='w'?'білих':'чорних'}`:(active?'Stockfish рахує цю позицію…':'Підказки для локальної гри та аналізу'));
  dom.engineLines.classList.toggle('hidden',!state.showBestMoves||!lines.length);
  if(!lines.length){dom.engineLines.innerHTML='';return;}
@@ -2028,8 +2079,8 @@ async function refreshBestMovesForPosition(){
       state.engine?.postMessage('setoption name Skill Level value 20');
       const result=await engineSearch(fen,depth);
       if(requestId!==state.bestMoveRequestId||!state.showBestMoves)return;
-      const candidates=result.candidates?.length?result.candidates:[{pv:result.pv||[result.bestmove],score:result.score}];
-      state.liveCandidates.set(fen,candidates);
+      const candidates=result.candidates?.length?result.candidates:[{pv:result.pv||[result.bestmove],bestmove:result.bestmove,score:result.score}];
+      state.liveCandidates.set(fen,usefulCandidateLines(fen,candidates));
       const currentFen=state.fens[Math.min(state.currentPly,state.fens.length-1)]||state.startFen||DEFAULT_FEN;
       if(currentFen!==fen){state.pendingBestMoveRefresh=true;return;}
       renderPosition();
@@ -2407,7 +2458,7 @@ function formatEval(cp, mate = null) {
   return `${sign}${pawns.toFixed(2)}`;
 }
 
-function engineLineCount(){return Math.max(1,Math.min(3,Number(state.settings?.multiPv)||1));}
+function engineLineCount(){return Math.max(1,Math.min(3,Number(state.settings?.multiPv)||3));}
 function parseInfo(line){
  const d=line.match(/\bdepth (\d+)/),m=line.match(/\bmultipv (\d+)/),s=line.match(/\bscore (cp|mate) (-?\d+)/),p=line.match(/\bpv (.+)$/);
  return {depth:d?Number(d[1]):0,multipv:m?Number(m[1]):1,score:s?{type:s[1],value:Number(s[2])}:null,pv:p?p[1].trim().split(/\s+/):[],bound:/\b(?:lowerbound|upperbound)\b/.test(line)};
@@ -2917,10 +2968,17 @@ async function runAnalysis() {
       // Stockfish scores are side-to-move relative. Negate the post-move
       // score (the opponent is to move) to compare from the mover's perspective.
       const beforeMoverCp=evalToCp(previous.score),afterMoverCp=-afterCp;
-      const lossCp=Math.max(0,Math.round(beforeMoverCp-afterMoverCp)),isBest=previous.bestmove===playedUci;
+      const isBest=previous.bestmove===playedUci;
+      const recommendedLine=(previous.candidates||[]).find(line=>candidateFirstUci(line)===playedUci);
+      const bestCandidateScore=candidateScoreValue(previous.candidates?.[0]?.score||previous.score);
+      const playedCandidateScore=candidateScoreValue(recommendedLine?.score);
+      const recommendedDelta=bestCandidateScore!==null&&playedCandidateScore!==null?Math.max(0,bestCandidateScore-playedCandidateScore):null;
+      const isRecommended=Boolean(recommendedLine);
+      const lossCp=isBest?0:(isRecommended?Math.min(45,Math.round(recommendedDelta||0)):Math.max(0,Math.round(beforeMoverCp-afterMoverCp)));
       const bookMove=isOpeningBookMove(beforeFen,playedUci,i);
       const forcedMove=isForcedMove(beforeFen,playedUci);
-      const quality=classifyMove(lossCp,isBest,{book:bookMove,forced:forcedMove,missedWin:beforeMoverCp>=180&&afterMoverCp<=50,brilliant:isBest&&isBrilliantSacrifice(beforeFen,playedUci,previous.pv,afterMoverCp),great:isBest&&beforeMoverCp<=-250&&afterMoverCp>=-60});
+      const quality=classifyMove(lossCp,isBest,{book:bookMove,forced:forcedMove,missedWin:!isRecommended&&beforeMoverCp>=180&&afterMoverCp<=50,brilliant:isBest&&isBrilliantSacrifice(beforeFen,playedUci,previous.pv,afterMoverCp),great:isBest&&beforeMoverCp<=-250&&afterMoverCp>=-60});
+      const recommendedQuality=isRecommended&&!isBest?(recommendedDelta!==null&&recommendedDelta<=10?'excellent':'good'):quality;
       const side = move.color === 'w' ? 'white' : 'black';
       const bestLine = previous.pv?.length ? uciToSanForLine(beforeFen, previous.pv) : bestSan;
       const replyLine = after.pv?.length ? uciToSanForLine(afterFen, after.pv) : '';
@@ -2928,7 +2986,7 @@ async function runAnalysis() {
         ply: i,
         san: move.san,
         side,
-        quality,
+        quality:recommendedQuality,
         bookMove,
         forcedMove,
         lossCp: isBest ? 0 : lossCp,
@@ -3016,7 +3074,7 @@ function renderAnalysisCandidates(result){
  if(!host)return;
  if(depth)depth.textContent='Глибина '+(result.depth||'—')+' · '+(result.candidates||[]).length+' ліній';
  const fen=state.fens[result.ply]||state.startFen;
- const lines=(result.candidates||[]).slice(0,engineLineCount());
+ const lines=usefulCandidateLines(fen,result.candidates||[]);
  if(!lines.length){host.innerHTML='<span class="analysis-candidate-empty">Для цієї позиції Stockfish не повернув додаткових ліній.</span>';return;}
  host.innerHTML=lines.map((line,index)=>{
   const pv=line.pv||[],san=uciToSanForLine(fen,pv)||'—';
