@@ -1521,7 +1521,8 @@ let savedSettings = {};
 try { savedSettings = JSON.parse(localStorage.getItem('ci-settings') || '{}') || {}; } catch (_) {}
 state.settings = {
   hashMb: Math.max(32, Math.min(512, Math.round(Number(savedSettings.hashMb ?? SETTINGS_DEFAULTS.hashMb) / 32) * 32)),
-  multiPv: Math.max(1, Math.min(3, Number(savedSettings.multiPv) > 1 ? Number(savedSettings.multiPv) : 3)),
+  multiPv: Math.max(1, Math.min(3, savedSettings.multiPvExplicit ? (Number(savedSettings.multiPv)||3) : (Number(savedSettings.multiPv)>1 ? Number(savedSettings.multiPv) : 3))),
+  multiPvExplicit: savedSettings.multiPvExplicit===true,
   boardTheme: ['blue','green','wood','purple'].includes(savedSettings.boardTheme) ? savedSettings.boardTheme : SETTINGS_DEFAULTS.boardTheme,
   pieceStyle: ['svg','unicode'].includes(savedSettings.pieceStyle) ? savedSettings.pieceStyle : SETTINGS_DEFAULTS.pieceStyle
 };
@@ -3996,6 +3997,7 @@ dom.hashMemoryRange.addEventListener('input',()=>{
 });
 dom.multiPvSelect.addEventListener('change',()=>{
   state.settings.multiPv=Math.max(1,Math.min(3,Number(dom.multiPvSelect.value)||1));
+  state.settings.multiPvExplicit=true;
   saveCiSettings();
   if(state.engineReady&&!state.activeSearch)state.engine?.postMessage('setoption name MultiPV value '+engineLineCount());
   renderPosition();
