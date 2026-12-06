@@ -1099,7 +1099,7 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
  .board-wrap{width:min(100%,92vw,620px)!important;max-width:620px!important;padding-left:26px!important}
  .piece{font-size:clamp(29px,8vw,58px)}
 }
-</style></style>
+.lichess-custom-time{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;align-items:end}.lichess-custom-time label{display:grid;gap:5px;color:var(--muted);font-size:11px}.lichess-custom-time input{width:100%;min-width:0;padding:9px 10px;background:#0b1424;border:1px solid var(--line);border-radius:9px;color:var(--text)}.lichess-custom-time button{grid-column:1/-1;justify-self:start}.lichess-archive-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lichess-archive-actions>span{font-size:10px;color:var(--muted)}.ci-archive-backdrop{position:fixed;inset:0;z-index:9999;background:#030711d9;display:grid;place-items:center;padding:18px}.ci-archive-dialog{width:min(680px,100%);max-height:82vh;display:flex;flex-direction:column;background:#101a2c;border:1px solid rgba(140,180,240,.2);border-radius:18px;overflow:hidden}.ci-archive-dialog>header,.ci-archive-dialog>footer{padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.ci-archive-dialog>header h2{margin:3px 0}.ci-archive-dialog button{border:1px solid var(--line);background:#1b2940;color:var(--text);border-radius:9px;padding:8px 11px}.ci-archive-list{padding:12px;overflow:auto;display:grid;gap:8px}.ci-archive-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:11px;background:#152238;border:1px solid var(--line);border-radius:11px}.ci-archive-item>div{min-width:0;display:grid;gap:4px}.ci-archive-item strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.ci-archive-item small,.ci-archive-dialog footer{color:var(--muted);font-size:10px}.ci-archive-empty{padding:40px;text-align:center;color:var(--muted)}.ci-archive-dialog>footer{border-top:1px solid var(--line);border-bottom:0}.ci-archive-dialog>footer button{color:#ff9d9d}@media(max-width:520px){.ci-archive-item{grid-template-columns:minmax(0,1fr) auto}.ci-archive-item [data-delete]{grid-column:2}.ci-archive-dialog>footer{align-items:flex-start;flex-direction:column}}</style></style>
 </head>
 <body>
   <div class="app-shell">
@@ -1154,8 +1154,8 @@ body[data-board-theme="purple"] .square.dark{background:#8b78ad}
           </div>
           <aside class="lichess-controls">
             <div class="lichess-account-card card"><div><small>ПІДКЛЮЧЕНО ЯК</small><strong id="lichessAccountName">—</strong></div><button class="text-button" id="lichessDisconnectBtn" type="button">Від’єднати</button></div>
-            <div class="lichess-play-card card"><span class="panel-kicker">ПОШУК СУПЕРНИКА</span><label for="lichessTimeControl">Контроль часу</label><select id="lichessTimeControl"><option value="10|5" selected>10 + 5 · Rapid</option><option value="15|10">15 + 10 · Rapid</option><option value="20|0">20 + 0 · Classical</option></select><button class="button button-accent button-full" id="lichessFindBtn" type="button">Знайти суперника</button><button class="button button-quiet button-full hidden" id="lichessCancelFindBtn" type="button">Скасувати пошук</button><p class="settings-note" id="lichessHelpText">Звичайна casual-партія через офіційний Board API.</p></div>
-            <div class="lichess-moves-card card"><div class="lichess-moves-heading"><strong>Ходи</strong><span id="lichessMoveCount">0</span></div><div class="lichess-moves-list" id="lichessMovesList">Ходи з’являться після початку партії.</div></div>
+            <div class="lichess-play-card card"><span class="panel-kicker">ПОШУК СУПЕРНИКА</span><label for="lichessTimeControl">Контроль часу</label><select id="lichessTimeControl"><optgroup label="Bullet"><option value="1|0">1 + 0</option><option value="1|1">1 + 1</option><option value="2|1">2 + 1</option></optgroup><optgroup label="Blitz"><option value="3|0">3 + 0</option><option value="3|2">3 + 2</option><option value="5|0">5 + 0</option><option value="5|3">5 + 3</option></optgroup><optgroup label="Rapid"><option value="10|0" selected>10 + 0</option><option value="10|5">10 + 5</option><option value="15|10">15 + 10</option><option value="20|0">20 + 0</option><option value="30|0">30 + 0</option></optgroup><optgroup label="Classical"><option value="30|20">30 + 20</option><option value="45|15">45 + 15</option><option value="60|0">60 + 0</option></optgroup></select><div class="lichess-custom-time"><label>Свій час, хв <input id="lichessCustomMinutes" type="number" min="1" max="180" value="10"></label><label>Інкремент, сек <input id="lichessCustomIncrement" type="number" min="0" max="180" value="0"></label><button type="button" class="text-button" id="lichessUseCustomTime">Застосувати</button></div><button class="button button-accent button-full" id="lichessFindBtn" type="button">Знайти суперника</button><button class="button button-quiet button-full hidden" id="lichessCancelFindBtn" type="button">Скасувати пошук</button><p class="settings-note" id="lichessHelpText">Звичайна casual-партія через офіційний Board API.</p></div>
+            <div class="lichess-archive-actions"><button class="button button-outline button-full" type="button" id="lichessArchiveBtn">Архів партій на пристрої</button><span id="lichessArchiveCount">0 збережено</span></div><div class="lichess-moves-card card"><div class="lichess-moves-heading"><strong>Ходи</strong><span id="lichessMoveCount">0</span></div><div class="lichess-moves-list" id="lichessMovesList">Ходи з’являться після початку партії.</div></div>
             <div class="lichess-action-row"><button class="button button-outline" id="lichessResignBtn" type="button" disabled>Здатися</button><button class="button button-accent hidden" id="lichessAnalyzeBtn" type="button">Розібрати Stockfish</button></div>
             <a class="lichess-external-link" id="lichessOpenGameLink" href="https://lichess.org" target="_blank" rel="noopener noreferrer">Відкрити Lichess ↗</a>
           </aside>
@@ -1554,7 +1554,7 @@ const lichessState = {
   gameId:'', color:'white', initialFen:'startpos', chess:null, moves:[],
   whiteTime:600000, blackTime:600000, status:'', eventAbort:null,
   gameAbort:null, seekAbort:null, pendingMove:false, lastMove:null,
-  selected:null, whiteName:'Білі', blackName:'Чорні'
+  selected:null, whiteName:'Білі', blackName:'Чорні', whiteRating:null, blackRating:null
 };
 
 const PIECES = {
@@ -3330,6 +3330,17 @@ function openCiSettings(){applyCiSettings();dom.settingsModal.classList.remove('
 function closeCiSettings(){dom.settingsModal.classList.add('hidden');}
 
 
+
+const CI_ARCHIVE_KEY='ci-local-game-archive-v1';
+function readGameArchive(){try{const value=JSON.parse(localStorage.getItem(CI_ARCHIVE_KEY)||'[]');return Array.isArray(value)?value:[];}catch(_){return[];}}
+function writeGameArchive(items){try{localStorage.setItem(CI_ARCHIVE_KEY,JSON.stringify(items.slice(0,250)));}catch(_){showToast('Сховище пристрою заповнене. Видали старі партії.');}}
+function archivePgnTags(pgn){const tags={};for(const m of String(pgn).matchAll(/^\[(\w+)\s+"((?:\\.|[^"])*)"\]/gm))tags[m[1]]=m[2].replace(/\\(.)/g,'$1');return tags;}
+async function saveArchivedPgn(pgn,meta={}){const text=String(pgn||'').trim();if(!text)return;const tags=archivePgnTags(text),items=readGameArchive(),id=meta.gameId||('local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),record={id,pgn:text,source:meta.source||'Локальна партія',date:tags.UTCDate||tags.Date||new Date().toISOString().slice(0,10),white:tags.White||'Білі',black:tags.Black||'Чорні',result:tags.Result||'*'};const old=items.findIndex(x=>x.id===id);if(old>=0)items[old]=record;else items.unshift(record);writeGameArchive(items);updateArchiveCount();}
+async function lichessArchiveCurrentGame(){if(!lichessState.gameId||!lichessState.token)return;try{const response=await lichessFetch('/game/export/'+encodeURIComponent(lichessState.gameId),{headers:{Accept:'application/x-chess-pgn'}});await saveArchivedPgn(await response.text(),{source:'Lichess',gameId:lichessState.gameId});}catch(error){console.warn('Archive save:',error);}}
+function updateArchiveCount(){const node=$('lichessArchiveCount');if(node)node.textContent=readGameArchive().length+' збережено';}
+function openGameArchive(){const items=readGameArchive();let modal=$('ciArchiveModal');if(!modal){modal=document.createElement('div');modal.id='ciArchiveModal';modal.className='ci-archive-backdrop';modal.innerHTML='<section class="ci-archive-dialog" role="dialog" aria-modal="true"><header><div><small>ЛОКАЛЬНЕ СХОВИЩЕ</small><h2>Архів партій</h2></div><button type="button" id="ciArchiveClose">✕</button></header><div class="ci-archive-list" id="ciArchiveList"></div><footer><span>Зберігається лише на цьому пристрої</span><button type="button" id="ciArchiveClear">Очистити архів</button></footer></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});modal.querySelector('#ciArchiveClose').addEventListener('click',()=>modal.remove());modal.querySelector('#ciArchiveClear').addEventListener('click',()=>{if(confirm('Видалити всі партії?')){writeGameArchive([]);updateArchiveCount();modal.remove();}});}const list=modal.querySelector('#ciArchiveList');if(!items.length){list.innerHTML='<div class="ci-archive-empty">Архів порожній.</div>';return;}list.innerHTML=items.map(x=>'<article class="ci-archive-item"><div><strong>'+escapeHtml(x.white)+' — '+escapeHtml(x.black)+'</strong><small>'+escapeHtml(x.date)+' · '+escapeHtml(x.result)+' · '+escapeHtml(x.source)+'</small></div><button type="button" data-open="'+escapeHtml(x.id)+'">Відкрити</button><button type="button" data-delete="'+escapeHtml(x.id)+'">✕</button></article>').join('');list.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const x=readGameArchive().find(v=>v.id===b.dataset.open);if(x){setAppMode('analysis');importPgn(x.pgn);modal.remove();}}));list.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{writeGameArchive(readGameArchive().filter(x=>x.id!==b.dataset.delete));updateArchiveCount();openGameArchive();}));}
+function useCustomLichessTime(){const minutes=Math.max(1,Math.min(180,Number($('lichessCustomMinutes').value)||10)),increment=Math.max(0,Math.min(180,Number($('lichessCustomIncrement').value)||0)),select=$('lichessTimeControl'),value=minutes+'|'+increment;let option=[...select.options].find(x=>x.value===value);if(!option){option=document.createElement('option');option.value=value;option.textContent=minutes+' + '+increment+' · Custom';select.appendChild(option);}select.value=value;showToast('Контроль часу: '+minutes+' + '+increment);}
+
 function lichessSetStatus(message){
   const pill=$('lichessStatusText');
   if(pill)pill.textContent=message;
@@ -3500,6 +3511,8 @@ function lichessStartGame(meta){
       lichessState.initialFen=message.initialFen||'startpos';
       lichessState.whiteName=(message.white&&(message.white.name||(message.white.user&&message.white.user.name)))||'Білі';
       lichessState.blackName=(message.black&&(message.black.name||(message.black.user&&message.black.user.name)))||'Чорні';
+      lichessState.whiteRating=message.white?.rating??message.white?.user?.rating??null;
+      lichessState.blackRating=message.black?.rating??message.black?.user?.rating??null;
       lichessApplyGameState(message.state||{});
     }else if(message.type==='gameState'){
       lichessApplyGameState(message);
@@ -3539,6 +3552,7 @@ function lichessApplyGameState(snapshot){
   lichessRenderStatus();
   renderLichessBoard();
   if(!lichessState.active){
+    void lichessArchiveCurrentGame();
     $('lichessResignBtn').disabled=true;
     $('lichessAnalyzeBtn').classList.remove('hidden');
     $('lichessFindBtn').classList.remove('hidden');
@@ -3555,7 +3569,9 @@ function lichessRenderStatus(){
   $('lichessWhiteClock').textContent=lichessFormatClock(lichessState.whiteTime);
   $('lichessBlackClock').textContent=lichessFormatClock(lichessState.blackTime);
   $('lichessMoveCount').textContent=String(lichessState.moves.length);
-  $('lichessOpponentLabel').textContent=lichessState.whiteName+' — '+lichessState.blackName;
+  const wr=lichessState.whiteRating?' ('+lichessState.whiteRating+')':'';
+  const br=lichessState.blackRating?' ('+lichessState.blackRating+')':'';
+  $('lichessOpponentLabel').textContent=lichessState.whiteName+wr+' — '+lichessState.blackName+br;
   $('lichessResignBtn').disabled=!lichessState.active;
   $('lichessAnalyzeBtn').classList.toggle('hidden',lichessState.active||!lichessState.gameId);
   if(dom.showBestMoves)dom.showBestMoves.disabled=lichessState.active;
@@ -3640,6 +3656,7 @@ async function lichessAnalyzeFinishedGame(){
   try{
     const response=await lichessFetch('/game/export/'+encodeURIComponent(lichessState.gameId),{headers:{Accept:'application/x-chess-pgn'}});
     const pgn=await response.text();
+    await saveArchivedPgn(pgn,{source:'Lichess',gameId:lichessState.gameId});
     setAppMode('analysis');importPgn(pgn);runAnalysis();
   }catch(error){showToast(error.message||'Не вдалося завантажити партію Lichess',5500);}
   finally{button.disabled=false;button.textContent='Розібрати Stockfish';}
@@ -4015,6 +4032,9 @@ dom.lichessModeBtn.addEventListener('click',()=>setAppMode('lichess'));
 $('lichessConnectBtn').addEventListener('click',()=>lichessConnect($('lichessTokenInput').value,false));
 $('lichessTokenInput').addEventListener('keydown',event=>{if(event.key==='Enter')lichessConnect($('lichessTokenInput').value,false);});
 $('lichessFindBtn').addEventListener('click',lichessFindGame);
+$('lichessUseCustomTime').addEventListener('click',useCustomLichessTime);
+$('lichessArchiveBtn').addEventListener('click',openGameArchive);
+updateArchiveCount();
 $('lichessCancelFindBtn').addEventListener('click',lichessCancelSeek);
 $('lichessDisconnectBtn').addEventListener('click',lichessDisconnect);
 $('lichessResignBtn').addEventListener('click',lichessResign);
